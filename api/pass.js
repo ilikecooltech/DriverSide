@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import { supabaseEnv, serviceHeaders, verifyUser } from "../server/supabaseRest.mjs";
+import { requireEntitlement, activePassFor } from "../server/entitlement.mjs";
 
 /* Deal Pass — the money, server side.
 
@@ -42,11 +44,16 @@ const DAY_CYCLE = RADIX * RADIX; // 900 days, far beyond any batch window
    shortest at 30 days. */
 const BATCH_DAYS = { FOUNDER: 120, CREATOR: 120, PARTNER: 180, MAKEGOOD: 90, GIFT: 30 };
 
+/* No fallback, on purpose. A hard-coded dev secret lives in the public
+   repo, so anyone could mint codes that validate. With PROMO_SIGNING_SECRET
+   unset, codes can be neither issued nor accepted: fail closed. */
+export class SecretMissingError extends Error {
+  constructor() { super("PROMO_SIGNING_SECRET is not set"); this.name = "SecretMissingError"; }
+}
 function secret() {
-  /* A dev fallback keeps the simulated flow working locally. In
-     production PROMO_SIGNING_SECRET must be set, or every issued code
-     becomes invalid the next time the fallback changes. */
-  return process.env.PROMO_SIGNING_SECRET || "driverside-dev-only-not-a-secret";
+  const s = String(process.env.PROMO_SIGNING_SECRET || "").trim();
+  if (!s) throw new SecretMissingError();
+  return s;
 }
 
 const b32 = (buf, n) => [...buf].map((b) => ALPHA[b % ALPHA.length]).join("").slice(0, n);
@@ -91,6 +98,7 @@ const dayNow = () => Math.floor(Date.now() / 86400000);
 /* Mint a code. Server-only — there is no client path to this. */
 export function issueCode(batch, issuedDay = dayNow()) {
   if (!BATCHES.includes(batch)) throw new Error("unknown batch");
+  secret(); // throws SecretMissingError before any random work
   const body = encodeDay(issuedDay) + randomChars(RANDOM_CHARS);
   return `${batch}-${body}-${checkFor(batch, body)}`;
 }
@@ -107,6 +115,8 @@ export function validateCode(code, now = Date.now()) {
   const m = CODE_RE.exec(s);
   if (!m) return { ok: false, reason: "malformed" };
   const [, batch, body, check] = m;
+
+  try { secret(); } catch { return { ok: false, reason: "not_configured" }; }
 
   /* Constant-shape comparison: signature first, then expiry, and one
      reason for every failure so the endpoint cannot be used to tell a
@@ -125,17 +135,66 @@ export function validateCode(code, now = Date.now()) {
 }
 
 /* ── REDEMPTION STORE ───────────────────────────────────────────────────
-   Single-use requires durable storage; a serverless function has none.
-   This in-memory set holds only for a warm instance and is NOT sufficient
-   for production — it is here so the interface is exercised end to end in
-   test mode. Swap for Vercel KV / Postgres before real codes are issued
-   (one row: code, redeemed_at, device). Flagged in DEPLOY.md. */
-const redeemed = new Set();
+   Single use is enforced by a primary key in Supabase
+   (public.promo_redemptions, migration 20261130_money_blockers.sql), so it
+   holds across serverless instances and cold starts. Only a SHA-256 of the
+   code is stored. The insert is the check: if two requests race for one
+   code, exactly one insert succeeds.
 
-function markRedeemed(code) {
-  if (redeemed.has(code)) return false;
-  redeemed.add(code);
-  return true;
+   Returns "ok" (first use), "used" (already spent) or "unavailable" (store
+   not configured or erroring). "unavailable" is a refusal, never a pass:
+   with no durable store we cannot promise single use, so we do not redeem. */
+export async function markRedeemed(code, { batch, userId = null } = {}, env = process.env, fetchImpl = fetch) {
+  const cfg = supabaseEnv(env);
+  if (!cfg.canWrite) return "unavailable";
+  const code_hash = crypto.createHash("sha256").update(String(code)).digest("hex");
+  try {
+    const r = await fetchImpl(`${cfg.url}/rest/v1/promo_redemptions`, {
+      method: "POST",
+      headers: serviceHeaders(cfg, { Prefer: "return=minimal" }),
+      body: JSON.stringify({ code_hash, batch, user_id: userId }),
+    });
+    if (r.status === 409) return "used";
+    return r.ok ? "ok" : "unavailable";
+  } catch {
+    return "unavailable";
+  }
+}
+
+/* Record the comped pass for a signed-in redeemer, so the server (not the
+   browser) knows they are entitled. Guests redeem without an account and
+   get no server-side entitlement until they sign in and redeem again. */
+async function grantCompedPass(user, batch, env, fetchImpl) {
+  const cfg = supabaseEnv(env);
+  try {
+    const r = await fetchImpl(`${cfg.url}/rest/v1/passes`, {
+      method: "POST",
+      headers: serviceHeaders(cfg, { Prefer: "return=minimal" }),
+      body: JSON.stringify({ user_id: user.id, email: user.email, product: "deal_pass", cohort: "comped_batch", amount_cents: 0, gift_depth: batch === "GIFT" ? 1 : 0 }),
+    });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
+/* One gift per pass, claimed atomically: the update only matches while
+   gifted_at is still null, so a double-tap or a race mints one code. */
+async function claimGift(passId, env, fetchImpl) {
+  const cfg = supabaseEnv(env);
+  const q = new URLSearchParams({ id: `eq.${passId}`, gifted_at: "is.null", select: "id" });
+  try {
+    const r = await fetchImpl(`${cfg.url}/rest/v1/passes?${q}`, {
+      method: "PATCH",
+      headers: serviceHeaders(cfg, { Prefer: "return=representation" }),
+      body: JSON.stringify({ gifted_at: new Date().toISOString() }),
+    });
+    if (!r.ok) return false;
+    const rows = await r.json();
+    return Array.isArray(rows) && rows.length === 1;
+  } catch {
+    return false;
+  }
 }
 
 async function stripeCheckout({ priceCents, origin }) {
@@ -158,6 +217,9 @@ async function stripeCheckout({ priceCents, origin }) {
   if (!r.ok) throw new Error(`stripe ${r.status}`);
   return r.json();
 }
+
+const MAX_GIFT_DEPTH = 2;
+const deny = (res, status, reason) => res.status(status).json({ ok: false, reason });
 
 export default async function handler(req, res) {
   const action = String(req.query?.action || req.body?.action || "").toLowerCase();
@@ -182,38 +244,68 @@ export default async function handler(req, res) {
       return res.json({ mode: "live", ok: true, priceCents, sessionId: session.id, url: session.url });
     }
 
+    /* Who does the server say holds a pass? The browser's own flag is a
+       UI convenience; this is the answer that counts. */
+    if (action === "entitlement") {
+      const user = await verifyUser(req.headers);
+      if (!user) return deny(res, 401, "sign_in_required");
+      const pass = await activePassFor(user.id);
+      return res.json({ ok: true, entitled: Boolean(pass), cohort: pass?.cohort || null });
+    }
+
     if (action === "redeem") {
       const code = req.query?.code || req.body?.code;
       const v = validateCode(code);
+      if (v.reason === "not_configured") return deny(res, 503, "unavailable");
       /* One shape for every failure: a caller must not be able to tell a
          wrong batch from an expired code from a used one, or the endpoint
          becomes an oracle for guessing codes. */
-      if (!v.ok) return res.status(400).json({ ok: false, reason: "invalid" });
-      if (!markRedeemed(v.code)) return res.status(400).json({ ok: false, reason: "invalid" });
-      return res.json({ ok: true, batch: v.batch, expiresDay: v.expiresDay });
+      if (!v.ok) return deny(res, 400, "invalid");
+      const user = await verifyUser(req.headers); // optional: guests may redeem
+      const spent = await markRedeemed(v.code, { batch: v.batch, userId: user?.id || null });
+      if (spent === "unavailable") return deny(res, 503, "unavailable");
+      if (spent === "used") return deny(res, 400, "invalid");
+      if (user) {
+        const granted = await grantCompedPass(user, v.batch, process.env, fetch);
+        if (!granted) console.error("redeem: code spent but pass row not written");
+      }
+      return res.json({ ok: true, batch: v.batch, expiresDay: v.expiresDay, entitled: Boolean(user) });
     }
 
     if (action === "gift") {
-      /* One gift per activated pass; depth is enforced by the caller's
-         stored pass and re-checked here. */
-      const depth = Number(req.query?.depth ?? req.body?.depth ?? 0);
-      if (!Number.isFinite(depth) || depth >= 2) {
-        return res.status(400).json({ ok: false, reason: "chain_depth" });
-      }
-      return res.json({ ok: true, code: issueCode("GIFT"), days: BATCH_DAYS.GIFT, depth: depth + 1 });
+      /* Minting a code is minting value: needs a signed-in account with
+         an active pass, and depth and one-gift-per-pass come from the
+         server's own record, not from anything the browser sends. */
+      const ent = await requireEntitlement(req);
+      if (!ent.ok) return deny(res, ent.status, ent.reason);
+      const depth = Number(ent.pass.gift_depth ?? 0);
+      if (!Number.isFinite(depth) || depth >= MAX_GIFT_DEPTH) return deny(res, 400, "chain_depth");
+      if (ent.pass.gifted_at) return deny(res, 400, "already_gifted");
+      const code = issueCode("GIFT"); // throws if PROMO_SIGNING_SECRET is unset, before the gift is claimed
+      if (!(await claimGift(ent.pass.id, process.env, fetch))) return deny(res, 400, "already_gifted");
+      return res.json({ ok: true, code, days: BATCH_DAYS.GIFT, depth: depth + 1 });
     }
 
     if (action === "refund") {
-      /* The $290 promise: a button, never a form. In live mode this is
-         where the Stripe refund call goes; the client records the state
-         either way so the guarantee is honoured even if the provider is
-         slow. */
-      return res.json({ ok: true, mode: live ? "live" : "test", refundedAt: Date.now() });
+      /* The $290 promise: a button, never a form. This used to return ok
+         to anyone with no refund behind it. Now: sign-in is required, and
+         live mode is disabled until the Stripe refund call and the webhook
+         that records payment intents exist (see DEPLOY.md). It must not
+         say "refunded" when no money moved. Test mode has no money, so it
+         stays a simulated success for a signed-in user. */
+      const user = await verifyUser(req.headers);
+      if (!user) return deny(res, 401, "sign_in_required");
+      if (live) return deny(res, 501, "refund_unavailable");
+      return res.json({ ok: true, mode: "test", refundedAt: Date.now() });
     }
 
-    return res.status(400).json({ ok: false, reason: "unknown_action" });
+    return deny(res, 400, "unknown_action");
   } catch (err) {
+    if (err instanceof SecretMissingError) {
+      console.error("pass endpoint: PROMO_SIGNING_SECRET is not set");
+      return deny(res, 503, "unavailable");
+    }
     console.error("pass endpoint failed:", err.message);
-    return res.status(502).json({ ok: false, reason: "upstream" });
+    return deny(res, 502, "upstream");
   }
 }

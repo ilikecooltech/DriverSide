@@ -9,14 +9,18 @@
    - Questions and answers are never logged or stored here. Only counts. */
 
 import { ASK_LIMITS, pickTier, systemPrompt, trimHistory } from "../src/data/ask.js";
+import { checkLimits } from "./limits.mjs";
 
 export const ASK_MODELS = {
   fast: () => process.env.ASK_MODEL_FAST || "claude-haiku-5-5",
   deep: () => process.env.ASK_MODEL_DEEP || "claude-sonnet-5-5",
 };
 
-/* Best effort per-instance limit: 30 questions an hour per address. The
-   client also caps a device at 40 a day. */
+/* Per-instance counter, kept for tests and as documentation of the
+   original behavior. The real limits (per address per hour, plus a global
+   daily spend cap, durable across serverless instances) are in
+   ./limits.mjs and applied in answerQuestion. The client also caps a
+   device at 40 a day, but the client is not a control. */
 const HOUR = 3600 * 1000;
 const seen = new Map();
 export function allowRequest(ip, now = Date.now(), max = 30) {
@@ -39,7 +43,12 @@ export async function answerQuestion({ body = {}, ip = "", env = process.env, fe
   const question = String(body.question || "").trim();
   if (!question) return { status: 400, json: { ok: false, message: "Type a question first." } };
   if (question.length > ASK_LIMITS.question) return { status: 400, json: { ok: false, message: "That's a long one. Try it in a sentence or two." } };
-  if (!allowRequest(ip, now)) return { status: 429, json: { ok: false, message: "That's a lot of questions in an hour. Give it a few minutes." } };
+  const lim = await checkLimits("ask", ip, { env, now });
+  if (!lim.ok) {
+    return lim.scope === "daily"
+      ? { status: 429, json: { ok: false, message: "Ask is at its limit for today. Try again tomorrow." } }
+      : { status: 429, json: { ok: false, message: "That's a lot of questions in an hour. Give it a few minutes." } };
+  }
 
   /* The context comes from the buyer's own device; a cap keeps it small. */
   let ctx = body.context && typeof body.context === "object" ? body.context : {};

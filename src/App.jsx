@@ -464,7 +464,11 @@ export default function App() {
 
   const callPass = async (params) => {
     const q = new URLSearchParams(params);
-    const r = await fetch(`/api/pass?${q}`, { method: "POST" });
+    /* The server decides who holds a pass; send the sign-in token when
+       there is one (gift and refund require it, redeem uses it to record
+       the pass against the account). */
+    const token = (await getSession().catch(() => null))?.access_token;
+    const r = await fetch(`/api/pass?${q}`, { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {} });
     return r.json().catch(() => null);
   };
 
