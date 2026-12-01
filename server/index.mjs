@@ -1,4 +1,4 @@
-/* DriverSide API server.
+/* BuyNotSold API server.
    - GET /api/market → live MarketCheck listings when MARKETCHECK_API_KEY
      is set; otherwise a real Aug 8, 2026 snapshot so the demo always works.
    - In production (after `npm run build`) it also serves the built app,
@@ -189,5 +189,5 @@ if (fs.existsSync(dist)) {
 }
 
 app.listen(PORT, () => {
-  console.log(`DriverSide API on http://localhost:${PORT}${KEY ? " (live MarketCheck)" : " (snapshot mode — no API key)"}`);
+  console.log(`BuyNotSold API on http://localhost:${PORT}${KEY ? " (live MarketCheck)" : " (snapshot mode — no API key)"}`);
 });

@@ -133,7 +133,7 @@ export function Receipt({ deal, median, onDone }) {
           </button>
         ))}
         <div style={{ fontSize: 12, color: C.inkSoft, lineHeight: 1.5, marginTop: 14, textAlign: "center" }}>
-          DriverSide takes nothing from this deal.<br />The receipt is the product.
+          BuyNotSold takes nothing from this deal.<br />The receipt is the product.
         </div>
       </div>
       <div style={{ borderTop: `1px solid ${C.line}`, background: C.paper, padding: "10px 16px" }}>

@@ -131,7 +131,7 @@ export function Profile({
         <div style={{ fontSize: 13, color: C.inkSoft, lineHeight: 1.5 }}>
           AutoTrader, CarGurus, Cars.com, Carvana, Facebook and dealer sites don't let apps read your saved cars, and we won't
           log in as you. Paste a listing's link or VIN instead and we'll look it up and add it to your Garage. On Android, use
-          Share and pick DriverSide.
+          Share and pick BuyNotSold.
         </div>
         {onPasteLink && <PrimaryBtn onClick={onPasteLink} height={46}>PASTE A LINK</PrimaryBtn>}
       </div>

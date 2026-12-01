@@ -146,7 +146,7 @@ async function stripeCheckout({ priceCents, origin }) {
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "usd",
     "line_items[0][price_data][unit_amount]": String(priceCents),
-    "line_items[0][price_data][product_data][name]": "DriverSide Deal Pass",
+    "line_items[0][price_data][product_data][name]": "BuyNotSold Deal Pass",
     "line_items[0][price_data][product_data][description]": "One vehicle. Every script, counter and rebuttal for this negotiation.",
     success_url: `${origin}/?pass=ok&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/?pass=cancelled`,

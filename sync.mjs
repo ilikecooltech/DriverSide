@@ -86,7 +86,7 @@ const v1 = await axe(B);
 check(!v1.length, "account panel has zero axe violations", v1);
 const [dl] = await Promise.all([B.waitForEvent("download"), btn(B, /Download my data/).click()]);
 const file = JSON.parse(await (await import("node:fs")).promises.readFile(await dl.path(), "utf8"));
-check(dl.suggestedFilename() === "driverside-my-data.json" && file.account.email === USER.email && file.saved.cars?.length === 2, "Download my data has the account and both cars", { name: dl.suggestedFilename(), cars: file.saved.cars?.length });
+check(dl.suggestedFilename() === "buynotsold-my-data.json" && file.account.email === USER.email && file.saved.cars?.length === 2, "Download my data has the account and both cars", { name: dl.suggestedFilename(), cars: file.saved.cars?.length });
 await btn(B, /Delete my account/).click();
 const f = await B.evaluate(() => document.activeElement.textContent);
 check(f === "Keep my account", "delete confirm focuses the safe choice", f);

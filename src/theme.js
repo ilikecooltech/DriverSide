@@ -1,4 +1,4 @@
-/* DriverSide brand: "the window sticker, on your side."
+/* BuyNotSold brand: "their sticker sells the car. You buy. You don't get sold."
 
    Paper and ink carry the page; color only ever means something. Square
    corners (4px at most), hairline borders, registration marks on framed

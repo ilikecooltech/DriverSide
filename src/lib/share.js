@@ -3,7 +3,7 @@
    there is one (texts, WhatsApp, email); the clipboard otherwise.
 
    What gets shared is plain text the recipient can read without the app:
-   the car, the price, what's fair, and a link to DriverSide. Nothing
+   the car, the price, what's fair, and a link to BuyNotSold. Nothing
    personal and nothing a dealer could use to identify the buyer. */
 
 import { fmt } from "../theme.js";
@@ -20,14 +20,14 @@ export function carShareText(v, median) {
     `Asking ${fmt(v.price)}${median ? `, similar cars nearby ask about ${fmt(median)}` : ""}.`,
     v.miles ? `${Number(v.miles).toLocaleString()} miles${v.days ? `, ${v.days} days on the lot` : ""}.` : null,
     v.url ? `Listing: ${v.url}` : null,
-    `Checked with DriverSide: ${SITE}`,
+    `Checked with BuyNotSold: ${SITE}`,
   ];
   return lines.filter(Boolean).join("\n");
 }
 
 export function garageShareText(cars) {
   const rows = cars.slice(0, 6).map((c, i) => `${i + 1}. ${c.title}: ${fmt(c.price)}${c.miles ? `, ${Math.round(c.miles / 1000)}k mi` : ""}`);
-  return [`The cars I'm comparing:`, ...rows, `Which would you pick? Compared with DriverSide: ${SITE}`].join("\n");
+  return [`The cars I'm comparing:`, ...rows, `Which would you pick? Compared with BuyNotSold: ${SITE}`].join("\n");
 }
 
 /* Returns "shared", "copied", or "failed". A cancelled share sheet counts
