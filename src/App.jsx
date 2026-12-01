@@ -1035,23 +1035,27 @@ const mastBtn = { fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color
 
    The wordmark is the home control when `onHome` is given — a real button
    with an accessible name, so it is reachable by keyboard and announced
-   as "DriverSide, home" rather than read as decoration. Before anyone has
-   entered the app there is nowhere to go home to, so it stays plain text. */
+   as "BuyNotSold, home" rather than read as decoration. Before anyone has
+   entered the app there is nowhere to go home to, so it stays plain text.
+
+   The name is two colors: "Buy" in ink, "NotSold" in the brand green
+   (the dark-mode green on a dark bar). One word to a screen reader. */
 function Wordmark({ onHome, dark = false }) {
   const type = { fontFamily: heading, fontWeight: 600, fontSize: 19, letterSpacing: "0.01em", color: dark ? D.ink : C.ink };
+  const name = <span>Buy<span style={{ color: dark ? D.success : C.green }}>NotSold</span></span>;
   /* Not a link on the front door (you're already home), but the same mark
      and spacing as everywhere else. */
   if (!onHome)
     return (
       <span style={{ ...type, display: "inline-flex", alignItems: "center", gap: 7 }}>
         <span aria-hidden="true" style={{ width: 7, height: 7, background: C.accent, display: "block", flexShrink: 0 }} />
-        DriverSide
+        {name}
       </span>
     );
   return (
     <button
       onClick={onHome}
-      aria-label="DriverSide — home"
+      aria-label="BuyNotSold — home"
       style={{
         ...type,
         background: "none",
@@ -1070,7 +1074,7 @@ function Wordmark({ onHome, dark = false }) {
         aria-hidden="true"
         style={{ width: 7, height: 7, background: C.accent, display: "block", flexShrink: 0 }}
       />
-      DriverSide
+      {name}
     </button>
   );
 }
