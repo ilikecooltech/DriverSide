@@ -128,7 +128,10 @@ Going live is adding keys and a price — no app code changes:
    |---|---|---|
    | `STRIPE_SECRET_KEY` | Production (+ Preview to test) | Server-side only. Its presence is the flag: set it and `/api/pass` switches from simulated to real hosted Checkout. **Never `VITE_`-prefixed** — that would publish it. |
    | `STRIPE_WEBHOOK_SECRET` | Production | Verifies webhook signatures. |
-   | `PROMO_SIGNING_SECRET` | Production + Preview | Signs promo codes. Must be set before issuing any real code — the dev fallback invalidates every code if it ever changes. |
+   | `PROMO_SIGNING_SECRET` | Production + Preview | Signs promo codes. **Required: there is no fallback.** Unset, no code can be issued or redeemed and gift/redeem answer 503. Changing it invalidates every issued code. |
+   | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Production + Preview | Server-side copies (the `VITE_` pair is used if these are unset). Used to verify a sign-in token. |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Production + Preview | Server-side only, **never `VITE_`**. Writes promo redemptions, passes and rate-limit counters. |
+   | `ASK_DAILY_CAP`, `ASK_HOURLY_PER_IP`, `LISTING_DAILY_CAP`, `LISTING_HOURLY_PER_IP` | optional | Spend caps. Defaults: Ask 2000/day and 30/hour per address, listing 5000/day and 60/hour per address. |
 
    No publishable key is needed. We use **hosted Stripe Checkout**, so
    card data never touches our app and there is no Stripe.js in the
@@ -143,14 +146,16 @@ Going live is adding keys and a price — no app code changes:
    you want refunds reconciled). **This handler is not written yet** — it
    is the one piece still to build, because a device-bound pass needs
    somewhere to record "this session paid".
-5. **Redemption store.** Promo codes are validated by signature (so no
-   list of live codes exists anywhere), but *single-use* needs durable
-   storage. `api/pass.js` currently uses an in-memory `Set`, which only
-   holds for a warm serverless instance. Add Vercel KV or Postgres with
-   one table — `code, redeemed_at, device` — **before issuing real
-   codes**, or a code can be reused across cold starts.
+5. **Redemption store.** Done: single use is a primary key in
+   `public.promo_redemptions` (migration `20261130_money_blockers.sql`).
+   With the table or the service-role key missing, redeem refuses (503)
+   rather than falling back to memory. Apply the migrations in
+   `supabase/migrations/` (in filename order) before issuing real codes.
+6. **Refunds.** `/api/pass?action=refund` requires sign-in, and in live
+   mode returns 501 until the Stripe refund call and the webhook that
+   records payment intents are built.
 
-Until 4 and 5 exist, keep `STRIPE_SECRET_KEY` unset and the pass stays in
+Until 4 and 6 exist, keep `STRIPE_SECRET_KEY` unset and the pass stays in
 test mode, which is safe to deploy and demo.
 
 

@@ -8,6 +8,7 @@
 import { toListing, normalizeBody } from "./listing.mjs";
 import { decodeVin } from "./vehicleStats.mjs";
 import { isValidVin } from "../src/data/vin.js";
+import { checkLimits } from "./limits.mjs";
 
 export async function lookupListing({ vin, key, fetchImpl = fetch }) {
   const v = String(vin || "").toUpperCase();
@@ -34,4 +35,16 @@ export async function lookupListing({ vin, key, fetchImpl = fetch }) {
   } catch { /* fall through */ }
 
   return { ok: false, source: "none", note: "We couldn't find that VIN. Check it against the listing." };
+}
+
+/* The whole /api/listing request, shared by api/listing.js and
+   server/index.mjs. Each lookup can spend a paid MarketCheck call, so a
+   real VIN counts against a per-address hourly limit and a global daily
+   cap. A malformed VIN is rejected before it costs or counts anything. */
+export async function listingRequest({ vin, key, ip = "", env = process.env, fetchImpl = fetch, now = Date.now() } = {}) {
+  if (!isValidVin(String(vin || "").toUpperCase())) return { status: 200, json: await lookupListing({ vin, key, fetchImpl }) };
+  const lim = await checkLimits("listing", ip, { env, now });
+  if (!lim.ok) return { status: 429, json: { ok: false, source: "none", note: "Too many lookups right now. Try again in a little while." } };
+  const json = await lookupListing({ vin, key, fetchImpl });
+  return { status: 200, json };
 }

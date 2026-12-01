@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import {
   PRICING, activePriceCents, guaranteeCents, dollars,
   FREE_FOREVER, PASS_GATED, requiresPass, FREE_FOREVER_COPY,
@@ -7,6 +7,11 @@ import {
   canGift, canRefund, MAX_GIFT_DEPTH,
 } from "../../src/data/pass.js";
 import { issueCode, validateCode } from "../../api/pass.js";
+
+/* There is no dev fallback secret any more (fail closed), so tests set
+   their own. Not a real secret. */
+const TEST_SECRET = "test-only-promo-secret-not-for-production";
+beforeAll(() => { process.env.PROMO_SIGNING_SECRET = TEST_SECRET; });
 
 /* The paywall's promise is a product claim with a testable shape: the
    truth is free, the words are paid, comps never look or count like
@@ -207,7 +212,7 @@ describe("promo codes", () => {
     const oldBody = body.slice(0, 6);
     const crypto = require("node:crypto");
     const ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ2345678";
-    const h = crypto.createHmac("sha256", process.env.PROMO_SIGNING_SECRET || "driverside-dev-only-not-a-secret").update(`${batch}:${oldBody}`).digest();
+    const h = crypto.createHmac("sha256", TEST_SECRET).update(`${batch}:${oldBody}`).digest();
     const check = [...h].map((b) => ALPHA[b % 30]).join("").slice(0, 4);
     expect(validateCode(`${batch}-${oldBody}-${check}`).ok).toBe(true);
   });

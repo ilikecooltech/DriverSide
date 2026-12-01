@@ -5,7 +5,7 @@
      so `npm start` runs everything on one port. */
 
 import express from "express";
-import { lookupListing } from "./lookup.mjs";
+import { listingRequest } from "./lookup.mjs";
 import { answerQuestion, askStatus } from "./ask.mjs";
 import path from "node:path";
 import fs from "node:fs";
@@ -122,7 +122,12 @@ app.post("/api/ask", express.json({ limit: "32kb" }), async (req, res) => {
   const out = await answerQuestion({ body: req.body || {}, ip: req.ip });
   res.status(out.status).json(out.json);
 });
-app.get("/api/listing", async (req, res) => res.json(await lookupListing({ vin: req.query.vin, key: KEY })));
+app.get("/api/listing", async (req, res) => {
+  const out = await listingRequest({ vin: req.query.vin, key: KEY, ip: req.ip });
+  if (out.status === 200 && out.json.ok) res.set("Cache-Control", "public, s-maxage=900, stale-while-revalidate=3600");
+  else res.set("Cache-Control", "no-store");
+  res.status(out.status).json(out.json);
+});
 app.get("/api/vehicle-stats", (req, res) => vehicleStatsHandler(req, res));
 
 /* Inventory search for the Shop tab — parity with api/shop.js, sharing
