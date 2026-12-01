@@ -6,7 +6,7 @@ import {
 } from "../../src/data/road.js";
 import { ARCHETYPES } from "../../src/data/archetypes.js";
 import { mergeStates, pickSynced, hasGuestData } from "../../src/lib/cloud.js";
-import { STICKER_LINES } from "../../src/components/Brand.jsx";
+import { STICKER_LINES, KEPT_PER_DEAL, keptPerDealLabel } from "../../src/components/Brand.jsx";
 
 /* Phase 0 promises: the Road only ever marks a chapter from real state,
    a life moment never overwrites a goal the buyer built, and first-timers
@@ -196,6 +196,23 @@ describe("chapter status, from real state only", () => {
     }
     const copy = JSON.stringify(LIFE_MOMENTS) + JSON.stringify(STICKER_LINES);
     expect(copy).not.toContain("—");
+  });
+});
+
+describe("sticker total", () => {
+  /* "AVG KEPT PER DECODED DEAL $1,410+" was the mockup's number with no
+     data behind it. It stays hidden until it comes from decode data. */
+  it("ships with no number, so the row is hidden", () => {
+    expect(KEPT_PER_DEAL).toBeNull();
+    expect(keptPerDealLabel()).toBeNull();
+  });
+
+  it("renders only a real number", () => {
+    for (const v of [null, undefined, "", "$1,410+", "1410", NaN, Infinity, 0, -5]) {
+      expect(keptPerDealLabel(v)).toBeNull();
+    }
+    expect(keptPerDealLabel(1410)).toBe("$1,410+");
+    expect(keptPerDealLabel(987.6)).toBe("$988+");
   });
 });
 

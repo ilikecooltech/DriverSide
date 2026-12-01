@@ -57,7 +57,10 @@ if (!(await body()).includes("Their sticker sells the car.")) {
 // ═══ BRAND OPENING — a first visit sees the other sticker ═══
 await expect("Their sticker sells the car.", "brand opening on a first visit");
 await expect("BuyNotSold", "the mark");
-await expect("AVG KEPT PER DECODED DEAL", "sticker total");
+/* The sticker total has no data behind it yet, so it stays off until
+   KEPT_PER_DEAL is sourced from decode data. */
+await expectNot("AVG KEPT PER DECODED DEAL", "unsourced sticker total stays hidden");
+await expectNot("$1,410", "no unsourced population claim");
 await expect("NO ACCOUNT REQUIRED", "sticker fine print");
 await expect("A GUIDED NEXT STEP, AND THE WHEEL IF YOU WANT IT", "the guidance-and-control contract");
 /* I'LL DRIVE is the power user's door: straight to the existing toolbox. */

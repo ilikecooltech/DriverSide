@@ -29,11 +29,20 @@ export const STICKER_LINES = [
   ["When to walk away", "YOUR CALL"],
 ];
 
-/* TODO(brand): the mockup's population claim. start.js deliberately
-   keeps this number off the Start screen because we have no data behind
-   it yet. It ships here because the spec asks for it; swap it for a
-   sourced figure (or drop the row) before this goes to production. */
-export const KEPT_PER_DEAL = "$1,410+";
+/* TODO(brand): the mockup's "AVG KEPT PER DECODED DEAL $1,410+" row.
+   It's a population claim and we have no data behind it yet (start.js
+   keeps the same number off the Start screen for the same reason), so it
+   is null and the row is hidden. It returns when this is sourced from
+   decode data: set it to the average dollars kept per decoded deal, a
+   plain number, and the row renders as "$N+". */
+export const KEPT_PER_DEAL = null;
+
+/* The sticker total's text, or null when there is no real number to show.
+   Anything but a finite number (null, a string, NaN) hides the row. */
+export function keptPerDealLabel(value = KEPT_PER_DEAL) {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return null;
+  return `$${Math.round(value).toLocaleString("en-US")}+`;
+}
 
 export const STICKER_FINE = "NO ACCOUNT REQUIRED · STAYS ON THIS PHONE · NEVER SOLD TO DEALERS · NEW AND USED, ANY LOT, ANY STATE";
 
@@ -48,6 +57,7 @@ export function BrandMark({ size = 40, as: Tag = "span", style }) {
 }
 
 export function BrandOpening({ onGuide, onDrive }) {
+  const kept = keptPerDealLabel();
   return (
     <div className="ds-onnavy" style={{ flex: 1, minHeight: 0, overflowY: "auto", background: NAVY, padding: "24px 16px 28px" }}>
       <div
@@ -84,10 +94,16 @@ export function BrandOpening({ onGuide, onDrive }) {
             </div>
           ))}
         </dl>
-        <div style={{ margin: "6px 14px 12px", borderTop: `2px solid ${H.ink}`, paddingTop: 8, display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10 }}>
-          <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.06em" }}>AVG KEPT PER DECODED DEAL</span>
-          <span style={{ fontFamily: heading, fontWeight: 700, fontSize: 28, color: H.green }}>{KEPT_PER_DEAL}</span>
-        </div>
+        {/* The total row only shows a real, sourced number. Without one the
+            sticker still closes with its rule, just no claim on it. */}
+        {kept ? (
+          <div style={{ margin: "6px 14px 12px", borderTop: `2px solid ${H.ink}`, paddingTop: 8, display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10 }}>
+            <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.06em" }}>AVG KEPT PER DECODED DEAL</span>
+            <span style={{ fontFamily: heading, fontWeight: 700, fontSize: 28, color: H.green }}>{kept}</span>
+          </div>
+        ) : (
+          <div aria-hidden="true" style={{ margin: "6px 14px 12px", borderTop: `2px solid ${H.ink}` }} />
+        )}
         <p style={{ margin: 0, background: H.neutralTint, padding: "9px 14px 11px", fontFamily: mono, fontSize: 12, lineHeight: 1.6, color: H.inkSoft, letterSpacing: "0.02em" }}>
           {STICKER_FINE}
         </p>
