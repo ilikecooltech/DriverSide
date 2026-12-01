@@ -70,7 +70,7 @@ export function CaptureFlow({ onSeeDecode, onManual, pace = 650 }) {
         </div>
         <div style={{ flex: 1, minHeight: 140, border: `1px dashed ${C.dash}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, background: stripes }}>
           <div style={{ width: 56, height: 56, border: `2px solid ${C.ink}`, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>◉</div>
-          <Kicker style={{ letterSpacing: "0.1em" }}>THE DEALER'S SHEET GOES HERE</Kicker>
+          <Kicker style={{ letterSpacing: "0.1em" }}>THE OTHER STICKER GOES HERE</Kicker>
         </div>
         <PrimaryBtn onClick={() => start("camera")} height={52} style={{ fontSize: 18 }}>PHOTOGRAPH THE QUOTE</PrimaryBtn>
         <div style={{ display: "flex", gap: 8 }}>

@@ -7,7 +7,7 @@ import { Kicker, PrimaryBtn, GhostBtn, Slider, FieldError } from "./ui.jsx";
 
 /* Add a car from any site. No marketplace lets an app read a buyer's
    saved cars, so this is the path that works everywhere: paste a link or
-   a VIN (or share it to DriverSide on Android), we find the VIN and look
+   a VIN (or share it to BuyNotSold on Android), we find the VIN and look
    the car up. Live listing first; a plain decode for private sellers,
    where the buyer slides in the price. Nothing is ever made up. */
 

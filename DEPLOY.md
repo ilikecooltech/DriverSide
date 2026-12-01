@@ -1,4 +1,4 @@
-# Deploying DriverSide
+# Deploying BuyNotSold
 
 The app runs three ways with zero code changes: fully offline prototype
 (no env keys), local dev with the Express server, or production on Vercel
@@ -32,6 +32,8 @@ Environment Variables, or `vercel env add`):
 | VITE_SUPABASE_URL | client | From Supabase, step 2 |
 | VITE_SUPABASE_ANON_KEY | client | Public by design; RLS is the boundary |
 | VITE_POSTHOG_KEY | client | From PostHog, step 3 |
+| VITE_SITE_URL | client, optional | Public address in shared links. Empty = `https://www.driverside.ai`. See Domain cutover. |
+| SITE_URL | server only, optional | Same address for server-made links (Stripe return fallback). Empty = `https://www.driverside.ai`. |
 
 ## 2. Supabase (logins)
 
@@ -72,7 +74,8 @@ lives in `src/lib/supabase.js` and is unit-tested.
      DKIM) at the domain's registrar.
    - Supabase -> Authentication -> Emails -> SMTP Settings: host
      `smtp.resend.com`, port 465, user `resend`, password = a Resend API
-     key, sender `no-reply@driverside.ai`, sender name `DriverSide`.
+     key, sender `no-reply@driverside.ai`, sender name `BuyNotSold`
+     (the address moves at the Domain cutover below).
    - Authentication -> Rate Limits: raise "emails per hour" from the
      30 Supabase sets on new SMTP setups to what launch needs.
 7. **Text-message sign-in is parked.** The form asks for email only until
@@ -189,8 +192,8 @@ Near-term, before real users:
   in-memory; a refresh loses state. This is the biggest gap.
 - Error tracking: Sentry (free tier) on both the client and the API
   function. You can't fix what you can't see.
-- Domain: buy the production domain when the name decision lands
-  (BACKLOG item 11 — DriverSide is a placeholder; don't buy DriverSide).
+- Domain: buynotsold.com and buynotsold.ai were bought Nov 30, 2026.
+  Not wired in Vercel yet; see Domain cutover.
 
 Soon after:
 - Transactional email: Supabase magic links use their SMTP by default
@@ -207,6 +210,33 @@ Soon after:
 - OCR (backlog item 4): the capture flow currently simulates; a vision
   API behind a serverless function fills it in. Define the line-item
   taxonomy first per the backlog.
+
+## Domain cutover (driverside.ai to buynotsold.com)
+
+The app already says BuyNotSold everywhere a buyer looks. Every link it
+hands out still points at `https://www.driverside.ai` until these env vars
+change, so nothing breaks before the new domain is live. In order:
+
+1. **Vercel:** add `www.buynotsold.com`, `buynotsold.com` and
+   `buynotsold.ai` to the project (Settings -> Domains) and add the DNS
+   records it asks for. Make `www.buynotsold.com` primary and redirect the
+   others to it. Keep `driverside.ai` attached and redirecting so old
+   shared links still land.
+2. **Env vars:** set `VITE_SITE_URL` and `SITE_URL` to
+   `https://www.buynotsold.com` (Production, and Preview if you want
+   previews to share the new address), then redeploy. `VITE_SITE_URL` is
+   baked in at build time, so it needs the redeploy.
+3. **Supabase:** Authentication -> URL Configuration: set Site URL to
+   `https://www.buynotsold.com` and add `https://www.buynotsold.com/**`,
+   `https://buynotsold.com/**` and `https://buynotsold.ai/**` to the
+   redirect allow list. Leave the driverside entries until old magic
+   links have expired.
+4. **Resend:** add and verify `buynotsold.com` (SPF, DKIM), then in
+   Supabase SMTP settings move the sender to `no-reply@buynotsold.com`.
+5. **Stripe:** point the webhook (step 5) at
+   `https://www.buynotsold.com/api/stripe-webhook`.
+6. **vercel.json:** the `driverside.vercel.app` redirect targets
+   `https://www.driverside.ai`; change it to `https://www.buynotsold.com`.
 
 ## Local dev (unchanged)
 

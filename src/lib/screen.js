@@ -4,7 +4,7 @@
    browser tab after it. Pure helper for the title so it's testable. */
 export function screenTitle(name) {
   const n = String(name || "").trim();
-  return n ? `${n} · DriverSide` : "DriverSide — the only one at the table on your side";
+  return n ? `${n} · BuyNotSold` : "BuyNotSold · Their sticker sells the car. You buy. You don't get sold.";
 }
 
 export function focusMainHeading(root = typeof document !== "undefined" ? document.getElementById("ds-main") : null) {

@@ -106,7 +106,7 @@ await expect("Fresh Start", "backing out keeps the existing goal");
 await page.waitForSelector("text=MATCHES · SORTED BY FIT", { timeout: 8000 });
 
 /* ═══ HOME LOGO — the wordmark is a real control ═══ */
-await page.getByRole("button", { name: "DriverSide — home" }).click();
+await page.getByRole("button", { name: "BuyNotSold — home" }).click();
 await expect("Where are you in the process?", "wordmark returns to Start");
 await page.getByRole("button", { name: "Shop", exact: true }).click();
 await page.waitForSelector("text=MATCHES · SORTED BY FIT", { timeout: 8000 });

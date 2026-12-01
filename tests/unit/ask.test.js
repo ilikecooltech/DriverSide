@@ -65,6 +65,12 @@ describe("systemPrompt", () => {
   it("gives exact words with a pass", () => {
     expect(systemPrompt(buildAskContext({ hasPass: true }))).toMatch(/give exact words/);
   });
+  it("names the app and its promise", () => {
+    const p = systemPrompt({});
+    expect(p).toMatch(/inside BuyNotSold/);
+    expect(p).toMatch(/doesn't get sold/);
+    expect(p).not.toMatch(/DriverSide/);
+  });
   it("forbids inventing numbers", () => {
     expect(systemPrompt({})).toMatch(/Never make up a price/);
   });

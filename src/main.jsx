@@ -24,7 +24,7 @@ class ErrorBoundary extends React.Component {
     return { error };
   }
   componentDidCatch(error, info) {
-    console.error("DriverSide crashed:", error, info?.componentStack);
+    console.error("BuyNotSold crashed:", error, info?.componentStack);
   }
   render() {
     if (!this.state.error) return this.props.children;
