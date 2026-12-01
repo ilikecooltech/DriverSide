@@ -40,6 +40,15 @@ comps, median on even and odd samples, trim widening, honest `none`
 responses, error and network degradation, payload caps, and a check that
 the API key never appears in a response.
 
+`tests/unit/road.test.js` — the Road (Phase 0). Chapter status comes
+only from real state (saved cars, a typed pre-approval rate, a live or
+past dealer session, a decoded quote), Drive it is always ahead, a life
+moment seeds the goal only where an honest mapping exists and never
+overwrites a goal the buyer built, and only first-time visitors see the
+brand opening (a live dealer session goes straight back in). The brand
+sticker's "avg kept per decoded deal" row stays hidden until
+`KEPT_PER_DEAL` is a real number sourced from decode data.
+
 `tests/regression/fixed-bugs.test.js` — one test per bug that actually
 shipped, each named for the symptom a user would have seen. Plus two
 invariants from the product docs: harm prevention is never paywalled, and

@@ -32,7 +32,9 @@ async function scan(name, { expectHeading = true } = {}) {
 }
 
 await p.goto(BASE); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(800);
-await scan("start", { expectHeading: false });
+await scan("brand opening", { expectHeading: false });
+await btn(/I'LL DRIVE/).click();
+await scan("start");
 await p.getByRole("button", { name: /^Sign in$/ }).last().click();
 await scan("sign in", { expectHeading: false });
 await btn(/SEND MY CODE/).click();
@@ -76,6 +78,19 @@ await btn(/Ask a question/).click(); await p.getByRole("button", { name: /good n
 await scan("ask answer", { expectHeading: false });
 await btn(/See what the Deal Pass includes/).click(); await p.waitForTimeout(600); await scan("deal pass");
 
+/* Phase 0. A live dealer session skips the brand opening and goes
+   straight back to the session; a fresh device gets the brand, the
+   life-moment question and the Road, all reachable by keyboard. */
+await p.reload(); await p.waitForTimeout(900);
+if (!(await p.textContent("body")).includes("The table")) fail("a live dealer session should reopen straight into the session");
+if ((await p.textContent("body")).includes("Their sticker sells the car.")) fail("a live dealer session should skip the brand opening");
+await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(900);
+await btn(/GUIDE ME/).focus(); await p.keyboard.press("Enter"); await scan("life moments");
+await btn(/Growing family/).focus(); await p.keyboard.press("Enter"); await scan("the road");
+await btn(/Change what's changing/).click(); await scan("life moments, from the road");
+await btn(/First car/).click(); await scan("the road, first car");
+if (!(await p.textContent("body")).includes("Starting from First Ride")) fail("road: a new moment should re-seed the goal");
+
 await b.close();
 if (problems.length) { console.error(`\nA11Y FAIL: ${problems.length} problem(s)`); process.exit(1); }
-console.log("\nA11Y PASS: 24 screens, zero axe violations, keyboard checks pass");
+console.log("\nA11Y PASS: 29 screens, zero axe violations, keyboard checks pass");

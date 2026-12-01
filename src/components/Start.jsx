@@ -63,7 +63,7 @@ function DoorIcon({ k }) {
   );
 }
 
-export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass = false, onOpenPass, signedIn = false, userName = null, watchingCount = 0, hasDeal = false, dealerSession = null }) {
+export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass = false, onOpenPass, signedIn = false, userName = null, watchingCount = 0, hasDeal = false, dealerSession = null, road = null, onGuide = null }) {
   const zip = setup?.zip || "77471";
   const [tiles, setTiles] = useState(() => readCachedStats(zip) || []);
   const [signIn, setSignIn] = useState(false);
@@ -142,6 +142,29 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
           ))}
         </div>
       </div>
+
+      {/* ── Phase 0: the guided side of home. On the Road, the way back to
+          it; otherwise GUIDE ME, so the toolbox also offers a guide. ── */}
+      {onGuide && (
+        <div style={{ margin: "14px 16px 0", border: `1px solid ${C.line}`, background: C.card, padding: "11px 13px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+          <span style={{ flex: "1 1 180px", minWidth: 0 }}>
+            <span style={{ display: "block", fontFamily: mono, fontSize: 12, letterSpacing: "0.07em", color: C.green }}>
+              {road ? `YOUR ROAD \u00B7 ${String(road.moment || "").toUpperCase()}` : "WANT A GUIDE?"}
+            </span>
+            <span style={{ display: "block", fontSize: 13, color: C.inkSoft, marginTop: 2, lineHeight: 1.45 }}>
+              {road
+                ? `Chapter ${road.number} of 5${road.chapter ? `: ${road.chapter}` : ""}.`
+                : "Start from what's changing in your life. We'll lay out the road."}
+            </span>
+          </span>
+          <button
+            onClick={onGuide}
+            style={{ minHeight: 44, padding: "0 14px", border: "none", background: C.green, color: "#fff", fontFamily: heading, fontWeight: 700, fontSize: 15, letterSpacing: "0.04em", cursor: "pointer" }}
+          >
+            {road ? "BACK TO YOUR ROAD" : "GUIDE ME"} <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      )}
 
       {/* ── signed in: a greeting, and the plan built from what's on the device ── */}
       {signedIn && (
