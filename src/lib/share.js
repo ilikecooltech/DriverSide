@@ -7,10 +7,11 @@
    personal and nothing a dealer could use to identify the buyer. */
 
 import { fmt } from "../theme.js";
+import { SITE_URL } from "../config/site.js";
 
 /* Shared links always point at the real domain, even from a preview
-   deploy or the old vercel.app address. */
-export const SITE = "https://driverside.ai";
+   deploy or the old vercel.app address. Set in src/config/site.js. */
+export const SITE = SITE_URL;
 
 export function carShareText(v, median) {
   const title = [v.year, v.make, v.model, v.trim].filter(Boolean).join(" ");
