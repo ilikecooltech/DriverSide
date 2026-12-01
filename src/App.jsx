@@ -35,6 +35,10 @@ import { DealStrip } from "./components/DealStrip.jsx";
 import { announce } from "./lib/announce.js";
 import { screenTitle as pageTitle, focusMainHeading } from "./lib/screen.js";
 import { AskButton, AskSheet, useAskOn } from "./components/AskSheet.jsx";
+import { BrandOpening } from "./components/Brand.jsx";
+import { LifeMoments } from "./components/LifeMoments.jsx";
+import { Road } from "./components/Road.jsx";
+import { entryRoute, chooseMoment, momentByKey, roadChapters, roadPosition, recordSessionEnd, startedLabel } from "./data/road.js";
 
 /* Three stages, in the order a buyer actually moves through them:
      Shop    — match and value against their stated goal
@@ -49,7 +53,7 @@ const DEFAULT_SETUP = {
 };
 
 const CONTEXT = {
-  start: "START", shop: "SHOP", garage: "GARAGE", dealer: "AT THE DEALER", tools: "TOOLS",
+  start: "START", moments: "GUIDE ME", shop: "SHOP", garage: "GARAGE", dealer: "AT THE DEALER", tools: "TOOLS",
   home: "DEALER MODE", live: "DEALER MODE · LIVE",
   capture: "AT THE DEALER", manual: "MANUAL ENTRY", decoder: "DEAL DECODER",
   paywall: "DEAL PASS", modes: "MODE", prep: "PREP MODE · TONIGHT",
@@ -75,8 +79,14 @@ function readShared() {
 
 export default function App() {
   const persisted = typeof window !== "undefined" ? loadState() : {};
+  /* Phase 0: where this visit starts. First-timers get the brand
+     opening; a live dealer session goes straight back in; someone on the
+     guided road lands on it; everyone else gets Start, as before. */
+  const [entry] = useState(() => entryRoute(persisted));
 
-  const [auth, setAuth] = useState(null);
+  const [auth, setAuth] = useState(entry.screen === "app" ? "guest" : null);
+  /* Which front door shows before entering: "brand" | "moments" | "start". */
+  const [front, setFront] = useState(entry.screen === "brand" ? "brand" : "start");
   const [userName, setUserName] = useState(null);
   const [booted, setBooted] = useState(false);
   /* The signed-in account, and whether its data is in step with the cloud
@@ -95,12 +105,16 @@ export default function App() {
   /* Cars the buyer already owns. Kept apart from the shopping list (no
      price, no match score) but compared against it everywhere. */
   const [owned, setOwned] = useState(persisted.owned || []);
+  /* The life moment the Road started from ({ key, at }), and the dealer
+     sessions that have ended, so the Road can say a visit happened. */
+  const [lifeMoment, setLifeMoment] = useState(momentByKey(persisted.lifeMoment?.key) ? persisted.lifeMoment : null);
+  const [dealHistory, setDealHistory] = useState(Array.isArray(persisted.dealHistory) ? persisted.dealHistory : []);
   /* A listing shared in from another app (Android share sheet, see
      public/manifest.webmanifest): opens the Garage's paste box with it. */
   const [sharedLink, setSharedLink] = useState(() => readShared());
   const [linkNonce, setLinkNonce] = useState(0);
 
-  const [tab, setTab] = useState("shop");
+  const [tab, setTab] = useState(entry.tab || "shop");
   /* Which calculator (or advice stage) Tools is showing. Lives here so
      Back and the phone's back button move through it like any screen. */
   const [toolsView, setToolsView] = useState({ calc: null, stage: "before" });
@@ -216,6 +230,8 @@ export default function App() {
     setOwned(merged.owned);
     setWatching(merged.watching);
     setDealerSession(merged.dealerSession);
+    if (merged.lifeMoment) setLifeMoment(merged.lifeMoment);
+    setDealHistory(merged.dealHistory || []);
     if (merged.pass) setPass(merged.pass);
     saverRef.current = makeSaver((st) => saveCloud(user.id, st));
     cloudReady.current = true;
@@ -258,7 +274,7 @@ export default function App() {
 
   // Everything the buyer builds survives a refresh.
   useEffect(() => {
-    const snapshot = { archetype, archetypeKey: archetype?.key || null, setup, cars, owned, pass, watching, dealerSession };
+    const snapshot = { archetype, archetypeKey: archetype?.key || null, setup, cars, owned, pass, watching, dealerSession, lifeMoment, dealHistory };
     saveState(snapshot);
     /* Signed in: the account gets the same copy, a beat later. Never
        before the account's own data has been merged in. */
@@ -266,7 +282,7 @@ export default function App() {
       setSync((s) => (s.status === "saving" ? s : { ...s, status: "saving" }));
       saverRef.current(snapshot).then((r) => r && setSync(r.ok ? { status: "saved", at: Date.now() } : { status: "error" }));
     }
-  }, [archetype, setup, cars, owned, pass, watching, dealerSession]);
+  }, [archetype, setup, cars, owned, pass, watching, dealerSession, lifeMoment, dealHistory]);
 
   // This week's gas price near their ZIP, for the calculators and the Garage.
   // GPS once they allow it, their ZIP until then.
@@ -297,6 +313,31 @@ export default function App() {
     goDest(dest);
   };
 
+  /* ---- Phase 0: the brand opening and the life moment ---- */
+  const markBrandSeen = () => saveState({ brandSeen: true });
+  const openMoments = () => {
+    if (!auth) { setFront("moments"); return; }
+    setVehicle(null); setShowProfile(false); setTab("moments");
+  };
+  const openToolbox = () => {
+    if (!auth) { setFront("start"); return; }
+    setVehicle(null); setShowProfile(false); setTab("start");
+  };
+  const pickMoment = (key) => {
+    const next = chooseMoment({ archetype }, key);
+    if (!next.lifeMoment) return;
+    setLifeMoment(next.lifeMoment);
+    setArchetype(next.archetype);
+    setOnboarded(Boolean(next.archetype?.key));
+    if (!auth) {
+      setAuth("guest");
+      track("auth_completed", { kind: "guest", configured: authConfigured });
+    }
+    setVehicle(null); setShowProfile(false); setEditingGoal(false);
+    setTab("road");
+    track("life_moment_chosen", { moment: key, seeded: next.archetype?.source === "moment" ? next.archetype.key : null });
+  };
+
   const handleSignOut = async () => {
     stopCloud();
     await signOut();
@@ -306,6 +347,7 @@ export default function App() {
     setOnboarded(false); setArchetype(null); setCars([]); setOwned([]); setWatching([]);
     setSetup(DEFAULT_SETUP); setDeal(null); setDealView("home"); setDealerSession(null);
     setDecodeCount(0); setPass(null);
+    setLifeMoment(null); setDealHistory([]); setFront("start");
   };
 
   /* Account controls (Profile). */
@@ -387,6 +429,7 @@ export default function App() {
   };
   const endSession = (outcome) => {
     track("dealer_session_ended", { outcome, rounds: dealerSession?.rounds?.length || 0 });
+    setDealHistory((h) => recordSessionEnd(h, dealerSession, outcome));
     setDealerSession(null);
     if (outcome === "bought") goDest({ tab: "tools", toolsStage: "after" });
     else if (outcome === "walked") { setTab("garage"); setDealView("home"); }
@@ -431,7 +474,8 @@ export default function App() {
     setShowProfile(false);
     setEditingGoal(false);
     setSignInAsk(null);
-    setTab("start");
+    /* Home is the Road for anyone on it, Start for everyone else. */
+    setTab(lifeMoment ? "road" : "start");
     track("nav_home");
   };
 
@@ -617,21 +661,50 @@ export default function App() {
      its main heading so a screen reader says where you landed (WCAG 2.4.2,
      2.4.3). Runs after the new screen has rendered. */
   const DEALER_NAMES = { home: "At the dealer", live: "At the dealer", capture: "Photograph the quote", manual: "Type in the quote", decoder: "Your quote, decoded", paywall: "Deal Pass" };
-  const screenName = !auth ? "Start"
+  const screenName = !auth ? { brand: "The other sticker", moments: "What's changing" }[front] || "Start"
     : (tab === "shop" && !onboarded) || editingGoal ? "Your goal"
     : signInAsk ? "Sign in"
     : showProfile ? "Profile"
     : vehicle && (tab === "shop" || tab === "garage") ? [vehicle.year, vehicle.make, vehicle.model, vehicle.trim].filter(Boolean).join(" ")
     : tab === "tools" ? (toolsView.calc ? "Calculator" : "Tools")
     : tab === "dealer" ? DEALER_NAMES[dealView] || "At the dealer"
-    : { start: "Start", shop: "Shop", garage: "Garage" }[tab] || "DriverSide";
+    : { start: "Start", shop: "Shop", garage: "Garage", road: "Your road", moments: "What's changing" }[tab] || "DriverSide";
   const firstScreen = useRef(true);
   useEffect(() => {
     document.title = pageTitle(screenName);
     if (firstScreen.current) { firstScreen.current = false; return; }
     const t = setTimeout(() => focusMainHeading(), 30);
     return () => clearTimeout(t);
-  }, [screenName, tab, dealView, showProfile, Boolean(vehicle), toolsView.calc]);
+  }, [screenName, tab, dealView, showProfile, Boolean(vehicle), toolsView.calc, front]);
+
+  /* The Road, from real state (see roadChapters). */
+  const chapters = roadChapters({ lifeMoment, archetype, cars, watching, setup, dealerSession, dealHistory, hasDeal: Boolean(deal) });
+  const position = roadPosition(chapters);
+  const roadSummary = lifeMoment
+    ? { moment: momentByKey(lifeMoment.key)?.title, number: position.number, chapter: chapters.find((c) => c.key === position.next)?.title || null }
+    : null;
+
+  if (!auth && front === "brand")
+    return (
+      <Shell desktop={desktop} context="">
+        <BrandOpening
+          onGuide={() => { markBrandSeen(); setFront("moments"); track("brand_cta", { choice: "guide" }); }}
+          onDrive={() => { markBrandSeen(); setFront("start"); track("brand_cta", { choice: "drive" }); }}
+        />
+      </Shell>
+    );
+
+  if (!auth && front === "moments")
+    return (
+      <Shell desktop={desktop} context="">
+        <LifeMoments
+          current={lifeMoment?.key || null}
+          onPick={pickMoment}
+          onSkip={() => { setFront("start"); track("moments_skipped"); }}
+          onBack={() => setFront("brand")}
+        />
+      </Shell>
+    );
 
   if (!auth)
     return (
@@ -654,6 +727,8 @@ export default function App() {
             openPassFrom("front-anchor", { backTab: "start" });
           }}
           dealerSession={dealerSession}
+          road={roadSummary}
+          onGuide={openMoments}
           onEnter={(dest) => enterFromStart(dest)}
           onSignedIn={(session) => {
             if (session?.user) adoptSession(session.user);
@@ -719,7 +794,7 @@ export default function App() {
      between them. The phone's own back button works everywhere (see
      useNavHistory). */
   const backTarget = nav.back();
-  const showBack = Boolean(backTarget) && (inVehicle || showProfile || (tab === "tools" && Boolean(toolsView.calc)) || (tab === "dealer" && (!["capture", "decoder", "home", "live"].includes(dealView) || (Boolean(dealerSession) && ["capture", "decoder"].includes(dealView)))));
+  const showBack = Boolean(backTarget) && (inVehicle || showProfile || tab === "moments" || (tab === "tools" && Boolean(toolsView.calc)) || (tab === "dealer" && (!["capture", "decoder", "home", "live"].includes(dealView) || (Boolean(dealerSession) && ["capture", "decoder"].includes(dealView)))));
   /* Dealer mode is the brand at night: the whole Dealer tab goes dark,
      from picking the car through the decoder and the outcome screens. */
   const dark = tab === "dealer" && !showProfile;
@@ -732,6 +807,7 @@ export default function App() {
   const screenTitle = showProfile ? "PROFILE"
     : inVehicle ? "CAR DETAILS"
     : tab === "tools" && toolsView.calc ? "CALCULATOR"
+    : tab === "road" ? `CH. ${position.number} OF 5`
     : CONTEXT[dv] || "";
 
   return (
@@ -743,7 +819,7 @@ export default function App() {
          and names where it goes. The Start tab is the way home from there. */
       back={showBack ? { label: backLabel(backTarget), onClick: nav.goBack } : null}
       /* Your deal follows the buyer while a dealer session is open. */
-      strip={dealerSession && !showProfile && ["shop", "garage", "tools"].includes(tab) && (
+      strip={dealerSession && !showProfile && ["shop", "garage", "tools", "road"].includes(tab) && (
         <DealStrip
           session={dealerSession}
           onOpen={() => { setVehicle(null); setTab("dealer"); setDealView("live"); track("deal_strip_opened", { from: tab }); }}
@@ -781,7 +857,9 @@ export default function App() {
       }
       bottomNav={
         <BottomNav
-          tab={showProfile ? null : tab}
+          /* The Road and the moment question are the guided side of
+             home, so Start stays lit on them. */
+          tab={showProfile ? null : ["road", "moments"].includes(tab) ? "start" : tab}
           desktop={desktop}
           /* Real state, not decoration: the dot means a decode is open and
              has not reached an outcome yet. */
@@ -844,6 +922,8 @@ export default function App() {
               watchingCount={watching.length}
               hasDeal={Boolean(deal)}
               dealerSession={dealerSession}
+              road={roadSummary}
+              onGuide={lifeMoment ? () => { setTab("road"); track("road_opened", { from: "start" }); } : openMoments}
               onEnter={(dest) => {
                 goDest(dest);
                 track("start_door_opened", { dest: dest?.tab || "shop" });
@@ -852,6 +932,26 @@ export default function App() {
                 if (session?.user) adoptSession(session.user);
                 else setAuth("account");
               }}
+            />
+          )}
+
+          {tab === "road" && (
+            <Road
+              momentTitle={momentByKey(lifeMoment?.key)?.title || null}
+              startedLabel={startedLabel(lifeMoment?.at)}
+              chapters={chapters}
+              position={position}
+              onOpen={(ch) => { goDest(ch.dest); track("road_chapter_opened", { chapter: ch.key, status: ch.status, next: position.next === ch.key }); }}
+              onDrive={() => { setTab("start"); track("road_toolbox_opened"); }}
+              onChangeMoment={() => setTab("moments")}
+            />
+          )}
+
+          {tab === "moments" && (
+            <LifeMoments
+              current={lifeMoment?.key || null}
+              onPick={pickMoment}
+              onSkip={() => { setTab("start"); track("moments_skipped"); }}
             />
           )}
 
@@ -1081,7 +1181,7 @@ function backLabel(s) {
   if (s.profile) return "Profile";
   if (s.vehicleId) return "Car";
   if (s.toolsCalc) return "Calculator";
-  const names = { start: "Start", shop: "Shop", garage: "Garage", tools: "Tools" };
+  const names = { start: "Start", shop: "Shop", garage: "Garage", tools: "Tools", road: "Your road", moments: "Life moment" };
   if (s.tab === "dealer") return { home: "At the dealer", live: "Your session", capture: "At the dealer", decoder: "Your decode", manual: "Manual entry", modes: "Modes", prep: "Prep", table: "Table" }[s.dealView] || "Dealer";
   return names[s.tab] || "Back";
 }
