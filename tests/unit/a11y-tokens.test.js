@@ -42,10 +42,10 @@ describe("control edges and focus rings, 3:1", () => {
 
 describe("page titles", () => {
   it("names the screen, then the app", () => {
-    expect(screenTitle("Shop")).toBe("Shop · DriverSide");
-    expect(screenTitle("2021 Honda CR-V EX")).toBe("2021 Honda CR-V EX · DriverSide");
+    expect(screenTitle("Shop")).toBe("Shop · BuyNotSold");
+    expect(screenTitle("2021 Honda CR-V EX")).toBe("2021 Honda CR-V EX · BuyNotSold");
   });
   it("falls back to the full name with nothing to name", () => {
-    expect(screenTitle("")).toMatch(/^DriverSide/);
+    expect(screenTitle("")).toMatch(/^BuyNotSold/);
   });
 });

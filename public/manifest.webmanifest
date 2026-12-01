@@ -1,7 +1,7 @@
 {
-  "name": "DriverSide",
-  "short_name": "DriverSide",
-  "description": "The only one at the table on your side.",
+  "name": "BuyNotSold",
+  "short_name": "BuyNotSold",
+  "description": "Their sticker sells the car. You buy. You don't get sold.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { SITE_URL } from "../server/site.mjs";
 
 /* Deal Pass — the money, server side.
 
@@ -145,7 +146,7 @@ async function stripeCheckout({ priceCents, origin }) {
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "usd",
     "line_items[0][price_data][unit_amount]": String(priceCents),
-    "line_items[0][price_data][product_data][name]": "DriverSide Deal Pass",
+    "line_items[0][price_data][product_data][name]": "BuyNotSold Deal Pass",
     "line_items[0][price_data][product_data][description]": "One vehicle. Every script, counter and rebuttal for this negotiation.",
     success_url: `${origin}/?pass=ok&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/?pass=cancelled`,
@@ -177,7 +178,7 @@ export default async function handler(req, res) {
           note: "TEST MODE — no payment provider configured, no charge made",
         });
       }
-      const origin = req.headers?.origin || `https://${req.headers?.host || "driverside.ai"}`;
+      const origin = req.headers?.origin || (req.headers?.host ? `https://${req.headers.host}` : SITE_URL);
       const session = await stripeCheckout({ priceCents, origin });
       return res.json({ mode: "live", ok: true, priceCents, sessionId: session.id, url: session.url });
     }

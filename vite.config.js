@@ -52,8 +52,8 @@ export default defineConfig(({ mode }) => {
      from a buyer who can't sign in. */
   console.log(
     url && anon
-      ? "[driverside] supabase auth: configured"
-      : "[driverside] supabase auth: KEYLESS — sign-in will run in simulated mode"
+      ? "[buynotsold] supabase auth: configured"
+      : "[buynotsold] supabase auth: KEYLESS — sign-in will run in simulated mode"
   );
 
   return {

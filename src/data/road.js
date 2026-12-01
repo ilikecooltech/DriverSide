@@ -10,8 +10,7 @@
         what is actually on the device. Same rule as the Start plan: a
         chapter is never marked done on a guess.
 
-   New strings here say BuyNotSold. Existing DriverSide strings elsewhere
-   are left for the rename branch. */
+   Strings here say BuyNotSold, like the rest of the app. */
 
 import { ARCHETYPES } from "./archetypes.js";
 

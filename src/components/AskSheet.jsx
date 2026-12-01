@@ -134,7 +134,7 @@ export function AskSheet({ open, onClose, screen, setup, session, deal, car, gar
     >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 8px 10px 16px", borderBottom: `1px solid ${C.line}`, background: C.card }}>
           <div>
-            <div style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color: C.inkSoft }}>ASK DRIVERSIDE</div>
+            <div style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color: C.inkSoft }}>ASK BUYNOTSOLD</div>
             <h2 id="ask-title" style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>On your side, on your numbers</h2>
           </div>
           <button onClick={onClose} aria-label="Close Ask" style={{ width: 44, height: 44, border: "none", background: "none", fontSize: 26, lineHeight: 1, color: C.inkSoft, cursor: "pointer" }}>×</button>
