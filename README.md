@@ -1,6 +1,9 @@
-# DriverSide — concept demo (redesigned core loop + monetization)
+# BuyNotSold: concept demo (redesigned core loop + monetization)
 
-*The only one at the table on your side.*
+*Their sticker sells the car. You buy. You don't get sold.*
+
+Formerly DriverSide. The repo, package name and storage keys keep the old
+name so saved data carries over; see DEPLOY.md, "Domain cutover".
 
 Vite/React build of the redesigned core loop (screens 1a/1c/1d/1e from the
 UX pass) plus backlog items 1 and 2: capture → scan → leverage reveal,
