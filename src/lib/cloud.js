@@ -12,7 +12,7 @@
 
 import { supabase } from "./supabase.js";
 
-export const SYNC_KEYS = ["archetype", "archetypeKey", "setup", "cars", "owned", "watching", "dealerSession", "pass"];
+export const SYNC_KEYS = ["archetype", "archetypeKey", "setup", "cars", "owned", "watching", "dealerSession", "pass", "lifeMoment", "dealHistory"];
 
 export function pickSynced(state = {}) {
   const out = {};
@@ -65,6 +65,10 @@ export function mergeStates(local = {}, cloud = {}) {
     watching: joinLists(c.watching, l.watching),
     dealerSession: pickSession(c.dealerSession, l.dealerSession),
     pass: pickPass(c.pass, l.pass),
+    /* The Road (Phase 0): the account's life moment wins, like the goal;
+       past dealer visits are a list, so both phones' are kept. */
+    lifeMoment: c.lifeMoment || l.lifeMoment || null,
+    dealHistory: joinLists(c.dealHistory, l.dealHistory),
   };
   return out;
 }
@@ -72,7 +76,7 @@ export function mergeStates(local = {}, cloud = {}) {
 /* Is there anything on this phone worth bringing into the account? */
 export function hasGuestData(local = {}) {
   const l = pickSynced(local);
-  return Boolean(l.archetypeKey || l.cars?.length || l.owned?.length || l.watching?.length || l.dealerSession);
+  return Boolean(l.archetypeKey || l.cars?.length || l.owned?.length || l.watching?.length || l.dealerSession || l.lifeMoment || l.dealHistory?.length);
 }
 
 /* ── Supabase calls. Each returns { ok, ... } and never throws. ───────── */
