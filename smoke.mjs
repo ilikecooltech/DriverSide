@@ -41,15 +41,27 @@ await page.goto(BASE, { waitUntil: "domcontentloaded" });
 await page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch { /* private mode */ } });
 await page.reload({ waitUntil: "domcontentloaded" });
 await page.waitForTimeout(900); // let the async session check settle
-if (!(await body()).includes("Where are you in the process?")) {
+if (!(await body()).includes("Their sticker sells the car.")) {
   const profile = btn("Profile");
   if (await profile.count()) {
     await profile.click();
     const out = btn("Sign out");
     if (await out.count()) await out.click();
     await page.waitForTimeout(600);
+    await page.evaluate(() => { try { localStorage.clear(); } catch { /* private mode */ } });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(900);
   }
 }
+
+// ═══ BRAND OPENING — a first visit sees the other sticker ═══
+await expect("Their sticker sells the car.", "brand opening on a first visit");
+await expect("BuyNotSold", "the mark");
+await expect("AVG KEPT PER DECODED DEAL", "sticker total");
+await expect("NO ACCOUNT REQUIRED", "sticker fine print");
+await expect("A GUIDED NEXT STEP, AND THE WHEEL IF YOU WANT IT", "the guidance-and-control contract");
+/* I'LL DRIVE is the power user's door: straight to the existing toolbox. */
+await btn(/I'LL DRIVE/).click();
 
 // ═══ START — five doors, guest-first, one account line ═══
 await expect("Where are you in the process?", "start hero");
@@ -355,6 +367,42 @@ await page.getByRole("button", { name: "Shop", exact: true }).click();
 await page.waitForSelector("text=MATCHES · SORTED BY FIT", { timeout: 5000 });
 await page.screenshot({ path: "/tmp/shot-desktop-shop.png" });
 
+/* ═══ THE ROAD — brand, GUIDE ME, a life moment, the five chapters ═══
+   A fresh first visit at phone width. The moment seeds the goal, every
+   chapter opens the real screen, and the toolbox is always one tap away. */
+await page.setViewportSize({ width: 375, height: 812 });
+await page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch { /* private mode */ } });
+await page.reload({ waitUntil: "domcontentloaded" });
+await page.waitForTimeout(900);
+await expect("Their sticker sells the car.", "brand opening again on a fresh device");
+await btn(/GUIDE ME/).click();
+await expect("What's changing in your life?", "life-moment question");
+for (const m of ["Growing family", "First car", "New commute", "Fresh start", "The upgrade", "Mine died"]) await expect(m, `moment: ${m}`);
+await expect("Skip the story, open the toolbox", "the wheel on the moment screen");
+await btn(/Growing family/).click();
+await expect("The road to your next chapter.", "the Road");
+await expect("GROWING FAMILY", "the Road names the moment");
+for (const c of ["Dream it", "Find it", "Fund it", "Win it", "Drive it"]) await expect(c, `chapter: ${c}`);
+await expect("Starting from Family Hauler", "the moment seeds the goal profile");
+await expect("UP NEXT", "one guided next step");
+await btn(/open the toolbox/).click();
+await expect("Where are you in the process?", "the toolbox from the Road");
+await btn(/BACK TO YOUR ROAD/).click();
+await expect("The road to your next chapter.", "Start offers the way back to the Road");
+await btn(/SEE CARS THAT FIT/).click();
+await page.waitForSelector("text=MATCHES · SORTED BY FIT", { timeout: 8000 });
+await expectNot("Five taps", "a seeded goal skips the five questions");
+await expect("Family Hauler", "Shop ranks against the seeded goal");
+await page.getByRole("button", { name: "SAVE TO GARAGE" }).first().click();
+await page.getByRole("button", { name: "Start", exact: true }).click();
+await btn(/BACK TO YOUR ROAD/).click();
+await expect("You turned a feeling into a short list.", "saving a car completes Dream it");
+if ((await page.getByText("\u2713 DONE", { exact: true }).count()) < 2) throw new Error("Dream it and Find it should both read DONE after saving a car");
+await page.reload({ waitUntil: "domcontentloaded" });
+await page.waitForTimeout(900);
+await expect("The road to your next chapter.", "a returning guided buyer lands on the Road");
+await expectNot("Their sticker sells the car.", "no brand opening for a returning buyer");
+
 await browser.close();
 
 /* Fonts and analytics are allowed to fail: sandboxes block them, and so do
@@ -377,7 +425,7 @@ const realErrors = errors.filter(
 if (realFails.length) throw new Error("Failed requests: " + realFails.join(" | "));
 if (realErrors.length) throw new Error("Console errors: " + realErrors.join(" | "));
 
-console.log("SMOKE PASS — login, onboarding+reroute, shop w/ filters & save, garage rank/remove, paste a link from any site, editable setup, decoder + 4 gates, manual entry, modes, outcomes, persistence, desktop");
+console.log("SMOKE PASS — brand opening, the Road, login, onboarding+reroute, shop w/ filters & save, garage rank/remove, paste a link from any site, editable setup, decoder + 4 gates, manual entry, modes, outcomes, persistence, desktop");
 
 if (handled.length) {
   console.log("\n⚠  CONFIGURATION WARNINGS — the app degraded gracefully, but fix these:");
