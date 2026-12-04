@@ -22,7 +22,7 @@ const SITUATION_COPY = {
   add: { h: "Adding a car", lead: "Keeping the one you have. Who is the new one for?", why: "Who is it for?" },
 };
 
-function OwnedFirst({ owned = [], gas, zip, onAddOwned, onOwnedValue, onUseAsTrade, tradeCar = "" }) {
+function OwnedFirst({ owned = [], gas, zip, onAddOwned, onOwnedValue, onOwnedLoan, onUseAsTrade, tradeCar = "" }) {
   const [adding, setAdding] = useState(false);
   return (
     <section aria-labelledby="own-first" style={{ borderRadius: 14, border: `1px solid ${C.ink}`, background: C.card, padding: "13px 13px 6px", margin: "0 0 18px" }}>
@@ -34,7 +34,7 @@ function OwnedFirst({ owned = [], gas, zip, onAddOwned, onOwnedValue, onUseAsTra
             <b style={{ fontSize: 14 }}>{car.title}</b>
             {car.miles > 0 && <span style={{ fontSize: 12.5, color: C.inkSoft }}> · {Number(car.miles).toLocaleString("en-US")} mi</span>}
             {onOwnedValue && (
-              <OwnedValue car={car} zip={zip} onValue={onOwnedValue} onUseAsTrade={onUseAsTrade} isTrade={Boolean(tradeCar) && tradeCar === car.title} />
+              <OwnedValue car={car} zip={zip} onValue={onOwnedValue} onLoan={onOwnedLoan} onUseAsTrade={onUseAsTrade} isTrade={Boolean(tradeCar) && tradeCar === car.title} />
             )}
           </div>
         ))
@@ -57,7 +57,7 @@ function OwnedFirst({ owned = [], gas, zip, onAddOwned, onOwnedValue, onUseAsTra
   );
 }
 
-export function LifeMoments({ current = null, situation = null, onSituation = null, onPick, onSkip, onBack, owned, gas, zip, onAddOwned, onOwnedValue, onUseAsTrade, tradeCar }) {
+export function LifeMoments({ current = null, situation = null, onSituation = null, onPick, onSkip, onBack, owned, gas, zip, onAddOwned, onOwnedValue, onOwnedLoan, onUseAsTrade, tradeCar }) {
   const sit = situationByKey(situation);
   const moments = sit ? situationMoments(sit.key) : LIFE_MOMENTS;
   const copy = (sit && SITUATION_COPY[sit.key]) || null;
@@ -78,7 +78,7 @@ export function LifeMoments({ current = null, situation = null, onSituation = nu
         {copy ? copy.lead : "A car is never just a car. It's how you answer what's next. Start there, and we'll handle the rest of the road."}
       </p>
       {sit?.ownsCar && onAddOwned && (
-        <OwnedFirst owned={owned} gas={gas} zip={zip} onAddOwned={onAddOwned} onOwnedValue={onOwnedValue} onUseAsTrade={onUseAsTrade} tradeCar={tradeCar} />
+        <OwnedFirst owned={owned} gas={gas} zip={zip} onAddOwned={onAddOwned} onOwnedValue={onOwnedValue} onOwnedLoan={onOwnedLoan} onUseAsTrade={onUseAsTrade} tradeCar={tradeCar} />
       )}
       {copy && <h2 style={{ fontFamily: heading, fontWeight: 700, fontSize: 21, margin: "0 0 10px" }}>{copy.why}</h2>}
       <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
