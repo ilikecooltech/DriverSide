@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   LIFE_MOMENTS, momentByKey, seededArchetype, chooseMoment, isSeeded,
+  SITUATIONS, situationByKey, situationMoments, SITUATION_SOURCES,
   isFirstVisit, entryRoute, roadChapters, nextChapter, roadPosition,
   recordSessionEnd, HISTORY_CAP, CHAPTER_KEYS,
 } from "../../src/data/road.js";
@@ -15,15 +16,15 @@ import { STICKER_LINES, KEPT_PER_DEAL, keptPerDealLabel } from "../../src/compon
 const status = (chs) => Object.fromEntries(chs.map((c) => [c.key, c.status]));
 
 describe("life moments", () => {
-  it("offers the six moments from the mockup, in order", () => {
+  it("offers the six moments from the mockup, in order, plus a new driver", () => {
     expect(LIFE_MOMENTS.map((m) => m.title)).toEqual([
-      "Growing family", "First car", "New commute", "Fresh start", "The upgrade", "Mine died",
+      "Growing family", "First car", "New commute", "Fresh start", "The upgrade", "Mine died", "A new driver",
     ]);
   });
 
   it("seeds a real archetype wherever it maps, and nothing invented where it doesn't", () => {
     const map = Object.fromEntries(LIFE_MOMENTS.map((m) => [m.key, m.archetype]));
-    expect(map).toEqual({ family: "hauler", first: "firstride", commute: "commuter", fresh: null, upgrade: "upgrade", died: null });
+    expect(map).toEqual({ family: "hauler", first: "firstride", commute: "commuter", fresh: null, upgrade: "upgrade", died: null, teen: "firstride" });
     for (const m of LIFE_MOMENTS) if (m.archetype) expect(ARCHETYPES[m.archetype], m.key).toBeTruthy();
   });
 
@@ -61,6 +62,44 @@ describe("life moments", () => {
     const a = { ...ARCHETYPES.hauler, key: "hauler" };
     expect(chooseMoment({ archetype: a }, "nope")).toEqual({ lifeMoment: null, archetype: a });
     expect(momentByKey("nope")).toBeNull();
+  });
+});
+
+describe("situations: the one starting question", () => {
+  it("orders replacing, adding, first car: most common first", () => {
+    expect(SITUATIONS.map((s) => s.key)).toEqual(["replace", "add", "first"]);
+  });
+
+  it("offers 'I already own a car' only on the replacing path", () => {
+    expect(SITUATIONS.filter((s) => s.ownsCar).map((s) => s.key)).toEqual(["replace"]);
+  });
+
+  it("puts the upgrade first among replacing moments", () => {
+    expect(situationByKey("replace").moments[0]).toBe("upgrade");
+  });
+
+  it("only lists moments that exist, and covers every moment", () => {
+    const used = new Set();
+    for (const s of SITUATIONS) {
+      expect(situationMoments(s.key).length, s.key).toBe(s.moments.length);
+      s.moments.forEach((k) => used.add(k));
+    }
+    expect([...used].sort()).toEqual(LIFE_MOMENTS.map((m) => m.key).sort());
+  });
+
+  it("cites a source for the order", () => {
+    expect(SITUATION_SOURCES.length).toBeGreaterThan(0);
+    for (const src of SITUATION_SOURCES) expect(src.url).toMatch(/^https:\/\//);
+  });
+
+  it("stores the situation with the moment only when the moment belongs to it", () => {
+    expect(chooseMoment({}, "upgrade", 5, "replace").lifeMoment).toEqual({ key: "upgrade", at: 5, situation: "replace" });
+    expect(chooseMoment({}, "upgrade", 5, "add").lifeMoment).toEqual({ key: "upgrade", at: 5 });
+    expect(chooseMoment({}, "teen", 5, "add").archetype.key).toBe("firstride");
+  });
+
+  it("situation copy has no em dashes", () => {
+    expect(JSON.stringify(SITUATIONS)).not.toContain("\u2014");
   });
 });
 

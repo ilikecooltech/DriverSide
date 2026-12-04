@@ -1,15 +1,66 @@
-import React from "react";
-import { C, heading, sans } from "../theme.js";
-import { LIFE_MOMENTS } from "../data/road.js";
+import React, { useState } from "react";
+import { C, heading, sans, mono } from "../theme.js";
+import { LIFE_MOMENTS, SITUATIONS, situationByKey, situationMoments } from "../data/road.js";
 import { RoadIcon } from "./RoadIcons.jsx";
+import { AddOwnedCar } from "./AddOwnedCar.jsx";
+import { OwnedValue } from "./OwnedValue.jsx";
 
-/* Phase 0: the opening question. Not year, make and model: what's
-   changing in your life. The choice seeds the goal profile where an
-   honest mapping exists (see LIFE_MOMENTS) and names the Road.
+/* The second step of the one starting flow. Start asks which situation
+   this is (replacing, adding, first car); this screen asks why, using
+   only the moments that belong to that situation. The choice seeds the
+   goal profile where an honest mapping exists and names the Road.
+
+   Replacing opens with the car they already own, because that is the
+   first useful number they can have: what it's worth today, from real
+   listings near them, with no account. The other situations never see
+   it.
 
    Guided next step: pick a moment. The wheel: skip the story and open
    the toolbox, for the power user and the panic walk-in. */
-export function LifeMoments({ current = null, onPick, onSkip, onBack }) {
+const SITUATION_COPY = {
+  replace: { h: "Replacing your car", lead: "Start with the car you have. Then tell us what's behind the switch.", why: "What's behind the switch?" },
+  add: { h: "Adding a car", lead: "Keeping the one you have. Who is the new one for?", why: "Who is it for?" },
+};
+
+function OwnedFirst({ owned = [], gas, zip, onAddOwned, onOwnedValue, onUseAsTrade, tradeCar = "" }) {
+  const [adding, setAdding] = useState(false);
+  return (
+    <section aria-labelledby="own-first" style={{ border: `1px solid ${C.ink}`, background: C.card, padding: "13px 13px 6px", margin: "0 0 18px" }}>
+      <p style={{ margin: 0, fontFamily: mono, fontSize: 12, letterSpacing: "0.07em", color: C.green }}>STEP 1 · FREE · NO ACCOUNT</p>
+      <h2 id="own-first" style={{ fontFamily: heading, fontWeight: 700, fontSize: 21, margin: "3px 0 4px" }}>I already own a car</h2>
+      {owned.length > 0 ? (
+        owned.map((car) => (
+          <div key={car.id} style={{ paddingBottom: 6 }}>
+            <b style={{ fontSize: 14 }}>{car.title}</b>
+            {car.miles > 0 && <span style={{ fontSize: 12.5, color: C.inkSoft }}> · {Number(car.miles).toLocaleString("en-US")} mi</span>}
+            {onOwnedValue && (
+              <OwnedValue car={car} zip={zip} onValue={onOwnedValue} onUseAsTrade={onUseAsTrade} isTrade={Boolean(tradeCar) && tradeCar === car.title} />
+            )}
+          </div>
+        ))
+      ) : adding ? (
+        <AddOwnedCar gas={gas} onAdd={(c) => { onAddOwned(c); setAdding(false); }} onCancel={() => setAdding(false)} />
+      ) : (
+        <>
+          <p style={{ fontSize: 13.5, color: C.inkSoft, lineHeight: 1.5, margin: "0 0 8px" }}>
+            Add it and see what it&apos;s worth today, from real listings near you. It becomes the baseline every car you shop is compared against, and your trade-in number before a dealer names one.
+          </p>
+          <button
+            onClick={() => setAdding(true)}
+            style={{ width: "100%", minHeight: 48, margin: "0 0 8px", border: "none", background: C.green, color: "#fff", fontFamily: heading, fontWeight: 700, fontSize: 16, letterSpacing: "0.03em", cursor: "pointer" }}
+          >
+            ADD MY CAR, SEE WHAT IT&apos;S WORTH <span aria-hidden="true">→</span>
+          </button>
+        </>
+      )}
+    </section>
+  );
+}
+
+export function LifeMoments({ current = null, situation = null, onSituation = null, onPick, onSkip, onBack, owned, gas, zip, onAddOwned, onOwnedValue, onUseAsTrade, tradeCar }) {
+  const sit = situationByKey(situation);
+  const moments = sit ? situationMoments(sit.key) : LIFE_MOMENTS;
+  const copy = (sit && SITUATION_COPY[sit.key]) || null;
   return (
     <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "16px 16px 24px" }}>
       {onBack && (
@@ -20,14 +71,18 @@ export function LifeMoments({ current = null, onPick, onSkip, onBack }) {
           <span aria-hidden="true">←</span> Back
         </button>
       )}
-      <h1 style={{ fontFamily: heading, fontWeight: 700, fontSize: 30, lineHeight: 1.1, margin: onBack ? "6px 0 0" : "6px 0 0", maxWidth: "18ch" }}>
-        What&apos;s changing in your life?
+      <h1 style={{ fontFamily: heading, fontWeight: 700, fontSize: 30, lineHeight: 1.1, margin: "6px 0 0", maxWidth: "18ch" }}>
+        {copy ? copy.h : "What's changing in your life?"}
       </h1>
       <p style={{ color: C.inkSoft, fontSize: 14, lineHeight: 1.5, margin: "8px 0 16px", maxWidth: "46ch" }}>
-        A car is never just a car. It&apos;s how you answer what&apos;s next. Start there, and we&apos;ll handle the rest of the road.
+        {copy ? copy.lead : "A car is never just a car. It's how you answer what's next. Start there, and we'll handle the rest of the road."}
       </p>
+      {sit?.ownsCar && onAddOwned && (
+        <OwnedFirst owned={owned} gas={gas} zip={zip} onAddOwned={onAddOwned} onOwnedValue={onOwnedValue} onUseAsTrade={onUseAsTrade} tradeCar={tradeCar} />
+      )}
+      {copy && <h2 style={{ fontFamily: heading, fontWeight: 700, fontSize: 21, margin: "0 0 10px" }}>{copy.why}</h2>}
       <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
-        {LIFE_MOMENTS.map((m) => {
+        {moments.map((m) => {
           const sel = current === m.key;
           return (
             <li key={m.key} style={{ display: "flex" }}>
@@ -51,6 +106,22 @@ export function LifeMoments({ current = null, onPick, onSkip, onBack }) {
           );
         })}
       </ul>
+      {sit && onSituation && (
+        <p style={{ fontSize: 13, color: C.inkSoft, lineHeight: 1.6, margin: "18px 0 0" }}>
+          Not your situation?{" "}
+          {SITUATIONS.filter((o) => o.key !== sit.key).map((o, i) => (
+            <React.Fragment key={o.key}>
+              {i > 0 && " or "}
+              <button
+                onClick={() => onSituation(o.key)}
+                style={{ background: "none", border: "none", font: "inherit", color: C.accentText, fontWeight: 700, cursor: "pointer", textDecoration: "underline", display: "inline-block", padding: "13px 4px", margin: "-13px -4px" }}
+              >
+                {o.title}
+              </button>
+            </React.Fragment>
+          ))}
+        </p>
+      )}
       <p style={{ fontSize: 13, color: C.inkSoft, lineHeight: 1.6, margin: "18px 0 0" }}>
         Already know the car, or standing at a dealer right now?{" "}
         <button

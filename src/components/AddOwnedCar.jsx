@@ -122,7 +122,7 @@ export function AddOwnedCar({ gas, onAdd, onCancel }) {
         {preview ? (
           <PrimaryBtn onClick={() => onAdd(preview)} style={{ flex: 2, width: "auto" }}>ADD TO MY GARAGE</PrimaryBtn>
         ) : (
-          <PrimaryBtn onClick={() => ready && status !== "loading" && look()} style={{ flex: 2, width: "auto", opacity: ready ? 1 : 0.45 }}>
+          <PrimaryBtn onClick={() => ready && status !== "loading" && look()} style={{ flex: 2, width: "auto", ...(ready ? {} : { background: C.inkSoft }) }}>
             {status === "loading" ? "LOOKING IT UP…" : "LOOK IT UP"}
           </PrimaryBtn>
         )}

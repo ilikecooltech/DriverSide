@@ -40,7 +40,7 @@ import { AskButton, AskSheet, useAskOn } from "./components/AskSheet.jsx";
 import { BrandOpening } from "./components/Brand.jsx";
 import { LifeMoments } from "./components/LifeMoments.jsx";
 import { Road } from "./components/Road.jsx";
-import { entryRoute, chooseMoment, momentByKey, roadChapters, roadPosition, recordSessionEnd, startedLabel } from "./data/road.js";
+import { entryRoute, chooseMoment, momentByKey, roadChapters, roadPosition, recordSessionEnd, startedLabel, situationByKey } from "./data/road.js";
 
 /* Three stages, in the order a buyer actually moves through them:
      Shop    — match and value against their stated goal
@@ -111,6 +111,9 @@ export default function App() {
      sessions that have ended, so the Road can say a visit happened. */
   const [lifeMoment, setLifeMoment] = useState(momentByKey(persisted.lifeMoment?.key) ? persisted.lifeMoment : null);
   const [dealHistory, setDealHistory] = useState(Array.isArray(persisted.dealHistory) ? persisted.dealHistory : []);
+  /* The situation picked on Start (replace / add / first), while its
+     moment step is open. Saved with the moment once they pick one. */
+  const [situationKey, setSituationKey] = useState(persisted.lifeMoment?.situation || null);
   /* The cars they test drove at the dealer, ranked (see data/testDrives.js).
      The top of this list is where a dealer session starts. */
   const [testDrives, setTestDrives] = useState(Array.isArray(persisted.testDrives) ? persisted.testDrives : []);
@@ -325,12 +328,23 @@ export default function App() {
     if (!auth) { setFront("moments"); return; }
     setVehicle(null); setShowProfile(false); setTab("moments");
   };
+  /* The one starting question, from the front door or the app's Start.
+     A situation with one moment (first car) picks it at once; the rest
+     open their moment step. */
+  const openSituation = (key) => {
+    const s = situationByKey(key);
+    if (!s) return;
+    track("situation_chosen", { situation: key, from: auth ? "start" : "front" });
+    if (s.moments.length === 1) { pickMoment(s.moments[0], key); return; }
+    setSituationKey(key);
+    openMoments();
+  };
   const openToolbox = () => {
     if (!auth) { setFront("start"); return; }
     setVehicle(null); setShowProfile(false); setTab("start");
   };
-  const pickMoment = (key) => {
-    const next = chooseMoment({ archetype }, key);
+  const pickMoment = (key, situation = situationKey) => {
+    const next = chooseMoment({ archetype }, key, Date.now(), situation);
     if (!next.lifeMoment) return;
     setLifeMoment(next.lifeMoment);
     setArchetype(next.archetype);
@@ -341,7 +355,7 @@ export default function App() {
     }
     setVehicle(null); setShowProfile(false); setEditingGoal(false);
     setTab("road");
-    track("life_moment_chosen", { moment: key, seeded: next.archetype?.source === "moment" ? next.archetype.key : null });
+    track("life_moment_chosen", { moment: key, situation: next.lifeMoment.situation || null, seeded: next.archetype?.source === "moment" ? next.archetype.key : null });
   };
 
   const handleSignOut = async () => {
@@ -353,7 +367,7 @@ export default function App() {
     setOnboarded(false); setArchetype(null); setCars([]); setOwned([]); setWatching([]);
     setSetup(DEFAULT_SETUP); setDeal(null); setDealView("home"); setDealerSession(null);
     setDecodeCount(0); setPass(null);
-    setLifeMoment(null); setDealHistory([]); setTestDrives([]); setFront("start");
+    setLifeMoment(null); setSituationKey(null); setDealHistory([]); setTestDrives([]); setFront("start");
   };
 
   /* Account controls (Profile). */
@@ -728,8 +742,8 @@ export default function App() {
     return (
       <Shell desktop={desktop} context="">
         <BrandOpening
-          onGuide={() => { markBrandSeen(); setFront("moments"); track("brand_cta", { choice: "guide" }); }}
-          onDrive={() => { markBrandSeen(); setFront("start"); track("brand_cta", { choice: "drive" }); }}
+          onStart={() => { markBrandSeen(); setFront("start"); track("brand_cta", { choice: "start" }); }}
+          onDealer={() => { markBrandSeen(); track("brand_cta", { choice: "dealer" }); enterFromStart({ tab: "dealer", dealView: "home" }); }}
         />
       </Shell>
     );
@@ -739,9 +753,12 @@ export default function App() {
       <Shell desktop={desktop} context="" onHome={goFront}>
         <LifeMoments
           current={lifeMoment?.key || null}
-          onPick={pickMoment}
+          situation={situationKey} onSituation={openSituation}
+          owned={owned} gas={gas} zip={setup.zip || "77471"} onAddOwned={addOwned}
+          onOwnedValue={setOwnedValue} onUseAsTrade={useAsTrade} tradeCar={setup.tradeCar || ""}
+          onPick={(k) => pickMoment(k)}
           onSkip={() => { setFront("start"); track("moments_skipped"); }}
-          onBack={() => setFront("brand")}
+          onBack={() => setFront("start")}
         />
       </Shell>
     );
@@ -768,7 +785,7 @@ export default function App() {
           }}
           dealerSession={dealerSession}
           road={roadSummary}
-          onGuide={openMoments}
+          onSituation={openSituation}
           onEnter={(dest) => enterFromStart(dest)}
           onSignedIn={(session) => {
             if (session?.user) adoptSession(session.user);
@@ -963,7 +980,8 @@ export default function App() {
               hasDeal={Boolean(deal)}
               dealerSession={dealerSession}
               road={roadSummary}
-              onGuide={lifeMoment ? () => { setTab("road"); track("road_opened", { from: "start" }); } : openMoments}
+              onGuide={() => { setTab("road"); track("road_opened", { from: "start" }); }}
+              onSituation={openSituation}
               onEnter={(dest) => {
                 goDest(dest);
                 track("start_door_opened", { dest: dest?.tab || "shop" });
@@ -990,8 +1008,12 @@ export default function App() {
           {tab === "moments" && (
             <LifeMoments
               current={lifeMoment?.key || null}
-              onPick={pickMoment}
+              situation={situationKey} onSituation={openSituation}
+              owned={owned} gas={gas} zip={setup.zip || "77471"} onAddOwned={addOwned}
+              onOwnedValue={setOwnedValue} onUseAsTrade={useAsTrade} tradeCar={setup.tradeCar || ""}
+              onPick={(k) => pickMoment(k)}
               onSkip={() => { setTab("start"); track("moments_skipped"); }}
+              onBack={() => setTab(lifeMoment ? "road" : "start")}
             />
           )}
 

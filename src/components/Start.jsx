@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { C, mono, heading, highlight } from "../theme.js";
 import { JOURNEY_DOORS, resumeSummary, statsFromShop, planSteps } from "../data/start.js";
+import { SITUATIONS } from "../data/road.js";
+import { RoadIcon } from "./RoadIcons.jsx";
 import { affordability } from "../data/tools.js";
 import { OtpForm } from "./OtpForm.jsx";
 import { signInCopy } from "../lib/supabase.js";
@@ -63,7 +65,7 @@ function DoorIcon({ k }) {
   );
 }
 
-export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass = false, onOpenPass, signedIn = false, userName = null, watchingCount = 0, hasDeal = false, dealerSession = null, road = null, onGuide = null }) {
+export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass = false, onOpenPass, signedIn = false, userName = null, watchingCount = 0, hasDeal = false, dealerSession = null, road = null, onGuide = null, onSituation = null }) {
   const zip = setup?.zip || "77471";
   const [tiles, setTiles] = useState(() => readCachedStats(zip) || []);
   const [signIn, setSignIn] = useState(false);
@@ -74,6 +76,8 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
   /* The checklist leads the page for everyone: it is the whole purchase
      on one card, and each step opens the screen that finishes it. */
   const showPlan = plan.length > 0;
+  /* No road yet: ask the one starting question. */
+  const asking = !road && Boolean(onSituation);
 
   useEffect(() => {
     if (tiles.length) return;
@@ -123,13 +127,17 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
 
   return (
     <div style={{ flex: 1, overflowY: "auto", minHeight: 0 }}>
-      {/* ── hero ── */}
+      {/* ── hero ──
+          One starting question, the same one the brand opening leads to:
+          which kind of purchase is this. Someone already on the Road gets
+          their road instead, and the question moves to the Road's
+          "change" link. */}
       <div style={{ padding: "22px 16px 16px", borderBottom: `1px solid ${C.line}` }}>
         <h1 style={{ fontFamily: heading, fontWeight: 700, fontSize: 34, lineHeight: 1.05, margin: 0, maxWidth: "16ch" }}>
-          Where are you <span style={highlight(0.36)}>in the process?</span>
+          {asking ? <>What brings you <span style={highlight(0.36)}>here?</span></> : <>Where are you <span style={highlight(0.36)}>in the process?</span></>}
         </h1>
         <p style={{ color: C.inkSoft, fontSize: 14, marginTop: 8, marginBottom: 0, lineHeight: 1.5, maxWidth: "46ch" }}>
-          Pick where you are. You can jump anywhere later.
+          {asking ? "Pick your situation and we'll lay out the road. Useful from the first tap." : "Pick where you are. You can jump anywhere later."}
         </p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 12 }}>
           {TRUST.map((t) => (
@@ -143,25 +151,50 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
         </div>
       </div>
 
-      {/* ── Phase 0: the guided side of home. On the Road, the way back to
-          it; otherwise GUIDE ME, so the toolbox also offers a guide. ── */}
-      {onGuide && (
+      {/* ── the situations, most common first (see SITUATIONS) ── */}
+      {asking && (
+        <ul aria-label="Your situation" style={{ listStyle: "none", margin: "14px 16px 0", padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
+          {SITUATIONS.map((s, i) => (
+            <li key={s.key}>
+              <button
+                onClick={() => onSituation(s.key)}
+                style={{
+                  width: "100%", display: "flex", alignItems: "center", gap: 12, minHeight: 72, padding: "12px 13px",
+                  textAlign: "left", cursor: "pointer", fontFamily: "inherit", color: C.ink,
+                  background: i === 0 ? C.greenBg : C.card, border: `1px solid ${i === 0 ? C.green : C.line}`,
+                }}
+              >
+                <span aria-hidden="true" style={{ color: i === 0 ? C.green : C.accent, display: "flex" }}>
+                  <RoadIcon name={s.key} size={22} />
+                </span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  {i === 0 && <span style={{ display: "block", fontFamily: mono, fontSize: 12, letterSpacing: "0.07em", color: C.green }}>MOST BUYERS START HERE</span>}
+                  <b style={{ display: "block", fontFamily: heading, fontWeight: 700, fontSize: 20, lineHeight: 1.15 }}>{s.title}</b>
+                  <span style={{ display: "block", fontSize: 13, color: C.inkSoft, lineHeight: 1.4, marginTop: 2 }}>{s.line}</span>
+                </span>
+                <span aria-hidden="true" style={{ color: C.accentText, fontWeight: 700, fontSize: 18 }}>›</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {/* ── on the Road: the way back to it ── */}
+      {road && onGuide && (
         <div style={{ margin: "14px 16px 0", border: `1px solid ${C.line}`, background: C.card, padding: "11px 13px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
           <span style={{ flex: "1 1 180px", minWidth: 0 }}>
             <span style={{ display: "block", fontFamily: mono, fontSize: 12, letterSpacing: "0.07em", color: C.green }}>
-              {road ? `YOUR ROAD \u00B7 ${String(road.moment || "").toUpperCase()}` : "WANT A GUIDE?"}
+              {`YOUR ROAD \u00B7 ${String(road.moment || "").toUpperCase()}`}
             </span>
             <span style={{ display: "block", fontSize: 13, color: C.inkSoft, marginTop: 2, lineHeight: 1.45 }}>
-              {road
-                ? `Chapter ${road.number} of 5${road.chapter ? `: ${road.chapter}` : ""}.`
-                : "Start from what's changing in your life. We'll lay out the road."}
+              {`Chapter ${road.number} of 5${road.chapter ? `: ${road.chapter}` : ""}.`}
             </span>
           </span>
           <button
             onClick={onGuide}
             style={{ minHeight: 44, padding: "0 14px", border: "none", background: C.green, color: "#fff", fontFamily: heading, fontWeight: 700, fontSize: 15, letterSpacing: "0.04em", cursor: "pointer" }}
           >
-            {road ? "BACK TO YOUR ROAD" : "GUIDE ME"} <span aria-hidden="true">→</span>
+            BACK TO YOUR ROAD <span aria-hidden="true">→</span>
           </button>
         </div>
       )}
@@ -222,7 +255,7 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
           screen. The dealer tile is dark and first: someone at a desk
           right now has the least time and the most to lose. ── */}
       <div style={{ padding: "16px 16px 8px" }}>
-        <h2 style={{ fontFamily: heading, fontWeight: 700, fontSize: 21, margin: "0 0 10px" }}>{showPlan ? "Jump to" : "Start wherever you are"}</h2>
+        <h2 style={{ fontFamily: heading, fontWeight: 700, fontSize: 21, margin: "0 0 10px" }}>{asking ? "Already in the middle of it?" : showPlan ? "Jump to" : "Start wherever you are"}</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
           {JOURNEY_DOORS.map((door) => {
             /* A live dealer session turns the dealer tile into the way back to it. */
