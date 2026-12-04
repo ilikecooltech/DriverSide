@@ -16,6 +16,7 @@ import { Onboarding } from "./components/Onboarding.jsx";
 import { Shop } from "./components/Shop.jsx";
 import { Garage } from "./components/Garage.jsx";
 import { fetchValue } from "./components/OwnedValue.jsx";
+import { loanAmount } from "./data/owned.js";
 import { VehicleDetail } from "./components/VehicleDetail.jsx";
 import { CaptureFlow } from "./components/CaptureFlow.jsx";
 import { ManualEntry } from "./components/ManualEntry.jsx";
@@ -406,10 +407,18 @@ export default function App() {
     setOwned((prev) => prev.map((c) => (c.id === id ? { ...c, value } : c)));
     if (value?.mid) track("owned_car_valued", { source: value.source, listings: value.count || 0 });
   };
+  const setOwnedLoan = (id, amount) => {
+    const loanPayoff = loanAmount(amount);
+    setOwned((prev) => prev.map((c) => (c.id === id ? { ...c, loanPayoff } : c)));
+    /* Keep the trade-in on file in step if this car is it. */
+    const car = owned.find((c) => c.id === id);
+    if (car && setup.tradeCar === car.title && loanPayoff != null) saveSetup({ tradePayoff: loanPayoff });
+    track("owned_car_loan_set", { paid_off: loanPayoff === 0 });
+  };
   /* "Use as my trade-in": the trade calculators already read setup. */
   const useAsTrade = (car) => {
     if (!car?.value?.mid) return;
-    saveSetup({ tradeCar: car.title, tradeValue: car.value.mid });
+    saveSetup({ tradeCar: car.title, tradeValue: car.value.mid, ...(car.loanPayoff != null ? { tradePayoff: car.loanPayoff } : {}) });
     announce(`${car.title} is set as your trade-in at $${car.value.mid.toLocaleString()}.`);
     track("owned_car_set_as_trade", { source: car.value.source });
   };
@@ -1005,7 +1014,7 @@ export default function App() {
                   onAdd={addCar} onRemove={removeCar} onRank={rankCar}
                   sharedLink={sharedLink} onSharedLinkUsed={() => setSharedLink(null)} openLinkNonce={linkNonce} onLinkOpened={() => setLinkNonce(0)}
                   owned={owned} onAddOwned={addOwned} onRemoveOwned={removeOwned} onCarStats={setCarStats} gas={gas} loc={loc} zip={setup.zip || "77471"}
-                  onOwnedValue={setOwnedValue} onUseAsTrade={useAsTrade} tradeCar={setup.tradeCar || ""}
+                  onOwnedValue={setOwnedValue} onOwnedLoan={setOwnedLoan} onUseAsTrade={useAsTrade} tradeCar={setup.tradeCar || ""}
                   onShop={() => setTab("shop")}
                   onOpen={openVehicle}
                   watchingIds={watching}

@@ -97,7 +97,7 @@ await p.route("**/api/market?**", (r) => r.fulfill({ json: { source: "live", med
 const ownedStats = { at: 1, epaId: "36700", mpgComb: 28, powertrain: "Gas", sizeClass: "Midsize Cars", seats: 5, safety: { overall: 5, recalls: 3, complaints: 410 }, upkeep: { perYear: 580, known: true, age: 10 } };
 await p.evaluate((ownedStats) => localStorage.setItem("driverside.v1", JSON.stringify({
   lifeMoment: { key: "family" }, archetypeKey: "hauler", setup: { zip: "77471" },
-  owned: [{ id: "own-camry", owned: true, title: "2016 Toyota Camry SE", year: 2016, make: "Toyota", model: "Camry", miles: 98000, stats: ownedStats }],
+  owned: [{ id: "own-camry", owned: true, title: "2016 Toyota Camry SE", year: 2016, make: "Toyota", model: "Camry", miles: 98000, loanPayoff: 14000, stats: ownedStats }],
   cars: [{ id: "c1", title: "2024 Toyota RAV4 Hybrid XLE", year: 2024, make: "Toyota", model: "RAV4 Hybrid", price: 33500, miles: 12000, bodyType: "SUV", src: "CARGURUS",
     stats: { ...ownedStats, mpgComb: 39, powertrain: "Hybrid", sizeClass: "Small Sport Utility Vehicle 4WD", safety: { overall: 5, recalls: 1, complaints: 60 } } }],
 })), ownedStats);
@@ -108,7 +108,7 @@ await scan("garage, car you own", { expectHeading: false });
 if ((await active()) === "BODY") fail("garage: focus should stay on the estimate button, not drop to the page");
 if (!(await p.textContent("body")).includes("about $11,500")) fail("garage: the owned car should show its market value");
 await btn(/Compare your 2016 Camry/).click(); await scan("compare");
-if (!(await p.textContent("body")).includes("$22,000")) fail("compare: cost to switch should be price minus what yours is worth");
+if (!(await p.textContent("body")).includes("$36,000")) fail("compare: cost to switch should be price minus your equity");
 
 await b.close();
 if (problems.length) { console.error(`\nA11Y FAIL: ${problems.length} problem(s)`); process.exit(1); }
