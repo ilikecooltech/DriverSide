@@ -8,6 +8,7 @@
 import { chromium } from "playwright";
 import fs from "node:fs";
 import { createRequire } from "node:module";
+import { buildSnapshot, shareUrl } from "./src/lib/shareLink.js";
 
 const AXE = fs.readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const BASE = process.env.BASE_URL || "http://localhost:8787";
@@ -119,6 +120,21 @@ if (!(await p.textContent("body")).includes("about $11,500")) fail("garage: the 
 await btn(/Compare your 2016 Camry/).click(); await scan("compare");
 if (!(await p.textContent("body")).includes("$36,000")) fail("compare: cost to switch should be price minus your equity");
 
+/* "Help me pick?": the sheet the buyer sends from, then what the
+   helper sees from the link, then a link that got cut off. */
+await btn(/^Back to/).first().click().catch(() => {});
+await p.reload(); await p.waitForTimeout(900);
+await btn("Garage", { exact: true }).click();
+await btn(/Ask them to help pick/).click(); await scan("share sheet", { expectHeading: false });
+if (!(await p.getByRole("dialog").count())) fail("share sheet: should open as a dialog");
+const link = shareUrl(buildSnapshot({
+  cars: [{ title: "2024 Toyota RAV4 Hybrid XLE", miles: 12000, price: 33500, url: "https://example.com/rav4" }],
+  drives: [{ title: "2024 Toyota RAV4 Hybrid XLE", stars: 4, tags: ["seats", "quiet"], note: "Car seat fit." }],
+}), BASE);
+await p.goto(link); await p.waitForTimeout(700); await scan("shared list", { expectHeading: false });
+await btn(/Pick 2024 Toyota RAV4/).first().click(); await scan("shared list, picked", { expectHeading: false });
+await p.goto(`${BASE}/#with=cut-off`); await p.waitForTimeout(500); await scan("shared link broken", { expectHeading: false });
+
 await b.close();
 if (problems.length) { console.error(`\nA11Y FAIL: ${problems.length} problem(s)`); process.exit(1); }
-console.log("\nA11Y PASS: 31 screens, zero axe violations, keyboard checks pass");
+console.log("\nA11Y PASS: 35 screens, zero axe violations, keyboard checks pass");

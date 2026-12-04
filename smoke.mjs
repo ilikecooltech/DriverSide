@@ -1,5 +1,6 @@
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
+import { buildSnapshot, shareUrl } from "./src/lib/shareLink.js";
 
 /* End-to-end regression suite. Walks the product in the order a buyer
    does: sign in, set a goal, shop it, build a garage, then go to the
@@ -440,6 +441,27 @@ await page.waitForTimeout(900);
 await expect("The road to your next chapter.", "a returning guided buyer lands on the Road");
 await expectNot("Their sticker sells the car.", "no brand opening for a returning buyer");
 
+// ═══ HELP ME PICK — a shared list opens read-only, prices hidden by default ═══
+{
+  const saved = await page.evaluate(() => localStorage.getItem("driverside.v1"));
+  const link = shareUrl(buildSnapshot({
+    cars: [{ title: "2021 Honda CR-V EX", price: 24500, miles: 31000 }, { title: "2022 Toyota RAV4 XLE", price: 27900 }],
+    drives: [{ title: "2021 Honda CR-V EX", stars: 4, tags: ["comfy"], note: "Quiet on the highway." }],
+  }), BASE);
+  await page.goto(link, { waitUntil: "domcontentloaded" }); await page.waitForTimeout(600);
+  await expect("Help them pick the car.", "shared list opens");
+  await expect("2022 Toyota RAV4 XLE", "shared shortlist");
+  await expect("Quiet on the highway.", "shared drive note");
+  await expectNot("$24,500", "prices stay hidden unless the buyer includes them");
+  await btn(/Pick 2022 Toyota RAV4 XLE/).click();
+  await expect("Your pick: 2022 Toyota RAV4 XLE", "helper picks a car");
+  if ((await page.evaluate(() => localStorage.getItem("driverside.v1"))) !== saved) throw new Error("opening a shared list must not touch this phone's saved data");
+  await page.goto(`${BASE.replace(/\/$/, "")}/#with=broken`, { waitUntil: "domcontentloaded" }); await page.waitForTimeout(400);
+  await expect("This link didn't come through.", "a cut-off link says so");
+  await btn(/OPEN BUYNOTSOLD/).click(); await page.waitForTimeout(500);
+  await expectNot("This link didn't come through.", "leaving the shared view opens the app");
+}
+
 await browser.close();
 
 /* Fonts and analytics are allowed to fail: sandboxes block them, and so do
@@ -462,7 +484,7 @@ const realErrors = errors.filter(
 if (realFails.length) throw new Error("Failed requests: " + realFails.join(" | "));
 if (realErrors.length) throw new Error("Console errors: " + realErrors.join(" | "));
 
-console.log("SMOKE PASS — brand opening, the Road, login, onboarding+reroute, shop w/ filters & save, garage rank/remove, paste a link from any site, editable setup, decoder + 4 gates, manual entry, modes, outcomes, persistence, desktop");
+console.log("SMOKE PASS — brand opening, the Road, login, onboarding+reroute, shop w/ filters & save, garage rank/remove, paste a link from any site, editable setup, decoder + 4 gates, manual entry, modes, outcomes, persistence, desktop, help me pick");
 
 if (handled.length) {
   console.log("\n⚠  CONFIGURATION WARNINGS — the app degraded gracefully, but fix these:");

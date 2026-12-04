@@ -11,7 +11,7 @@ import { useDesktop, PrimaryBtn } from "./components/ui.jsx";
 import { Start } from "./components/Start.jsx";
 import { BottomNav, NAV_HEIGHT, isDealerSessionLive } from "./components/BottomNav.jsx";
 import { Tools } from "./components/Tools.jsx";
-import { shareOut, garageShareText } from "./lib/share.js";
+import { ShareSheet } from "./components/ShareSheet.jsx";
 import { Onboarding } from "./components/Onboarding.jsx";
 import { Shop } from "./components/Shop.jsx";
 import { Garage } from "./components/Garage.jsx";
@@ -124,6 +124,8 @@ export default function App() {
   const [linkNonce, setLinkNonce] = useState(0);
 
   const [tab, setTab] = useState(entry.tab || "shop");
+  /* "Help me pick?" sheet: null, or where it was opened from. */
+  const [sharing, setSharing] = useState(null);
   /* Which calculator (or advice stage) Tools is showing. Lives here so
      Back and the phone's back button move through it like any screen. */
   const [toolsView, setToolsView] = useState({ calc: null, stage: "before" });
@@ -977,6 +979,7 @@ export default function App() {
         <>
           {/* Start is a destination now, not just the front door. Its doors
               move between tabs instead of entering the app. */}
+          {sharing && <ShareSheet cars={cars} drives={testDrives} from={sharing} onClose={() => setSharing(null)} />}
           {tab === "start" && (
             <Start
               cars={cars}
@@ -1067,7 +1070,7 @@ export default function App() {
                   onShop={() => setTab("shop")}
                   onOpen={openVehicle}
                   watchingIds={watching}
-                  onShare={async () => { const r = await shareOut({ title: "My BuyNotSold garage", text: garageShareText(cars) }); track("shared", { kind: "garage", result: r, cars: cars.length }); }}
+                  onShare={() => { setSharing("garage"); track("share_sheet_opened", { from: "garage" }); }}
                   onOpenDecode={() => { setTab("dealer"); setDealView(deal ? "decoder" : "capture"); }}
                 />
               )}
@@ -1115,7 +1118,8 @@ export default function App() {
           {tab === "dealer" && dealView === "home" && (
             <DealerHome cars={cars} drives={testDrives} onDrives={setDrives} starting={startingSession} onStart={startFromDrive}
               onSaveToGarage={saveDriveToGarage} liveSession={dealerSession} onResume={() => setDealView("live")}
-              onPhoto={() => setDealView("capture")} onType={() => { setAtVehicle(null); setDealView("manual"); }} />
+              onPhoto={() => setDealView("capture")} onType={() => { setAtVehicle(null); setDealView("manual"); }}
+              onShare={() => { setSharing("dealer"); track("share_sheet_opened", { from: "dealer" }); }} />
           )}
           {tab === "dealer" && dealView === "live" && dealerSession && (
             <DealerLive session={dealerSession} zip={setup.zip || "77471"} apr={setup.aprSet ? setup.apr : null}
@@ -1126,7 +1130,8 @@ export default function App() {
           {tab === "dealer" && dealView === "live" && !dealerSession && (
             <DealerHome cars={cars} drives={testDrives} onDrives={setDrives} starting={startingSession} onStart={startFromDrive}
               onSaveToGarage={saveDriveToGarage} liveSession={dealerSession} onResume={() => setDealView("live")}
-              onPhoto={() => setDealView("capture")} onType={() => { setAtVehicle(null); setDealView("manual"); }} />
+              onPhoto={() => setDealView("capture")} onType={() => { setAtVehicle(null); setDealView("manual"); }}
+              onShare={() => { setSharing("dealer"); track("share_sheet_opened", { from: "dealer" }); }} />
           )}
           {tab === "dealer" && dealView === "capture" && (
             <CaptureFlow
