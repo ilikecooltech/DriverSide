@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { D, mono, heading, fmt } from "../theme.js";
+import { D, mono, heading, fmt, sans } from "../theme.js";
 import { Slider } from "./ui.jsx";
 import { announce } from "../lib/announce.js";
 import { elapsed, tableRows, yourMove, scripts, SCRIPT_TABS, CHECKS, offerRange, otdTarget } from "../data/dealer.js";
@@ -54,7 +54,7 @@ function DriveCard({ d, rank, count, open, onToggle, onChange, onRate, onTag, on
   const tags = tagLine(d);
   const chip = (on) => ({ minHeight: 40, padding: "0 10px", fontSize: 13, fontWeight: 600, cursor: "pointer", border: `1px solid ${on ? D.success : D.control}`, background: on ? D.success : "transparent", color: on ? D.bg : D.ink });
   return (
-    <article aria-label={`Number ${rank}: ${d.title}`} style={{ ...cardS, border: `1px solid ${pick ? D.link : D.rule}`, display: "flex", flexDirection: "column" }}>
+    <article aria-label={`Number ${rank}: ${d.title}`} style={{ borderRadius: 14, ...cardS, border: `1px solid ${pick ? D.link : D.rule}`, display: "flex", flexDirection: "column" }}>
       <button onClick={onToggle} aria-expanded={open}
         style={{ display: "flex", gap: 12, alignItems: "center", padding: 14, background: "transparent", border: "none", color: D.ink, textAlign: "left", cursor: "pointer", fontFamily: "inherit", minHeight: 48 }}>
         <span aria-hidden="true" style={{ flexShrink: 0, width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: heading, fontWeight: 700, fontSize: 17, background: pick ? D.link : D.raised, color: pick ? D.bg : D.ink }}>{rank}</span>
@@ -89,7 +89,7 @@ function DriveCard({ d, rank, count, open, onToggle, onChange, onRate, onTag, on
             <label htmlFor={`drv-note-${d.id}`} style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 4 }}>Notes</label>
             <textarea id={`drv-note-${d.id}`} value={d.note || ""} onChange={(e) => onChange({ note: e.target.value.slice(0, 500) })} rows={2}
               placeholder="What bugged you, what the salesperson said"
-              style={{ width: "100%", boxSizing: "border-box", padding: 10, border: `1px solid ${D.rule}`, background: D.bg, color: D.ink, fontSize: 16, fontFamily: "inherit", resize: "vertical" }} />
+              style={{ borderRadius: 14, width: "100%", boxSizing: "border-box", padding: 10, border: `1px solid ${D.rule}`, background: D.bg, color: D.ink, fontSize: 16, fontFamily: "inherit", resize: "vertical" }} />
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             <button onClick={() => onMove(-1)} disabled={rank === 1} aria-label={`Move ${d.title} up`} style={{ ...btnGhost, flex: 1, opacity: rank === 1 ? 0.4 : 1 }}>↑ Rank higher</button>
@@ -122,7 +122,7 @@ function AddDrive({ cars, onAdd, onCancel, canCancel }) {
       <h2 style={h3}>Add a car you drove</h2>
       {cars.length > 0 && (
         <>
-          <div style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color: D.ink2 }}>FROM YOUR GARAGE</div>
+          <div style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: D.ink2 }}>FROM YOUR GARAGE</div>
           {cars.map((c) => (
             <button key={c.id} onClick={() => onAdd(c, { price: c.price, dealer: c.dealer })}
               style={{ ...btnGhost, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, textAlign: "left" }}>
@@ -195,7 +195,7 @@ export function DealerHome({ cars = [], drives = [], onDrives, onStart, onSaveTo
   return (
     <div style={wrap}>
       {liveSession && (
-        <button onClick={onResume} style={{ ...cardS, border: `1px solid ${D.alert}`, display: "flex", alignItems: "center", gap: 10, padding: 14, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
+        <button onClick={onResume} style={{ borderRadius: 14, ...cardS, border: `1px solid ${D.alert}`, display: "flex", alignItems: "center", gap: 10, padding: 14, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
           <span className="ds-pulse" aria-hidden="true" style={{ width: 10, height: 10, borderRadius: "50%", background: D.alert, flexShrink: 0 }} />
           <span style={{ flex: 1, fontSize: 14 }}><b>Back to your deal</b> on the {liveSession.car?.title}</span>
           <Chevron />
@@ -269,7 +269,7 @@ export function DealerHome({ cars = [], drives = [], onDrives, onStart, onSaveTo
       </section>
 
       <div style={{ borderTop: `1px solid ${D.rule}`, paddingTop: 14, display: "flex", flexDirection: "column", gap: 8 }}>
-        <div style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color: D.ink2 }}>THEY ALREADY HANDED YOU A QUOTE?</div>
+        <div style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: D.ink2 }}>THEY ALREADY HANDED YOU A QUOTE?</div>
         <div style={{ display: "flex", gap: 8 }}>
           <button onClick={onPhoto} style={{ ...btnGhost, flex: 1 }}>Photograph it</button>
           <button onClick={onType} style={{ ...btnGhost, flex: 1 }}>Type it in</button>
@@ -308,8 +308,8 @@ export function DealerLive({ session, zip, apr, onUpdate, onEnd, onPhoto, onType
   };
 
   const tile = (label, value, tone) => (
-    <div style={{ padding: 12, background: tone === "target" ? D.raised : D.card, border: `1px solid ${tone === "target" ? D.link : D.rule}`, display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-      <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color: tone === "target" ? D.link : D.ink2 }}>{label}</span>
+    <div style={{ borderRadius: 14, padding: 12, background: tone === "target" ? D.raised : D.card, border: `1px solid ${tone === "target" ? D.link : D.rule}`, display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
+      <span style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: tone === "target" ? D.link : D.ink2 }}>{label}</span>
       <span style={{ fontFamily: heading, fontWeight: 700, fontSize: 22, fontVariantNumeric: "tabular-nums", color: tone === "fair" ? D.success : D.ink }}>{value}</span>
     </div>
   );
@@ -367,7 +367,7 @@ export function DealerLive({ session, zip, apr, onUpdate, onEnd, onPhoto, onType
             const on = session.script === t.key;
             return (
               <button key={t.key} onClick={() => { onUpdate({ ...session, script: t.key }); setCopied(false); }} aria-pressed={on}
-                style={{ minHeight: 44, padding: "0 12px", fontSize: 13, fontWeight: 600, cursor: "pointer", border: `1px solid ${on ? D.ink : D.control}`, background: on ? D.ink : "transparent", color: on ? D.bg : D.ink }}>
+                style={{ borderRadius: 14, minHeight: 44, padding: "0 12px", fontSize: 13, fontWeight: 600, cursor: "pointer", border: `1px solid ${on ? D.ink : D.control}`, background: on ? D.ink : "transparent", color: on ? D.bg : D.ink }}>
                 {t.label}
               </button>
             );
@@ -375,7 +375,7 @@ export function DealerLive({ session, zip, apr, onUpdate, onEnd, onPhoto, onType
         </div>
         <div style={{ padding: 16, background: D.ink, color: D.bg, display: "flex", flexDirection: "column", gap: 12 }}>
           <p style={{ margin: 0, fontSize: 19, lineHeight: 1.4, fontWeight: 500 }}>{say[session.script]}</p>
-          <button onClick={copy} style={{ alignSelf: "flex-start", minHeight: 44, padding: "0 14px", border: `1px solid ${D.bg}`, background: "transparent", color: D.bg, fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
+          <button onClick={copy} style={{ borderRadius: 14, alignSelf: "flex-start", minHeight: 44, padding: "0 14px", border: `1px solid ${D.bg}`, background: "transparent", color: D.bg, fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
             {copied ? "Copied" : "Copy"}
           </button>
         </div>
@@ -399,7 +399,7 @@ export function DealerLive({ session, zip, apr, onUpdate, onEnd, onPhoto, onType
       {/* The rest of their test-drive list: options they really have. */}
       {onDrives && (
         <section aria-label="Your other options" style={{ borderTop: `1px solid ${D.rule}`, paddingTop: 14, display: "flex", flexDirection: "column", gap: 8 }}>
-          <div style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color: D.ink2 }}>ALSO ON YOUR LIST</div>
+          <div style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: D.ink2 }}>ALSO ON YOUR LIST</div>
           {others.length ? others.map((d) => (
             <div key={d.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 14 }}>
               <span style={{ minWidth: 0 }}>{d.title}{d.dealer ? <span style={{ color: D.ink2 }}> · {d.dealer}</span> : null}</span>
@@ -412,7 +412,7 @@ export function DealerLive({ session, zip, apr, onUpdate, onEnd, onPhoto, onType
 
       {/* Their paperwork goes through the decoder */}
       <section aria-label="Their quote" style={{ borderTop: `1px solid ${D.rule}`, paddingTop: 14, display: "flex", flexDirection: "column", gap: 8 }}>
-        <div style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color: D.ink2 }}>THEY HANDED YOU A QUOTE?</div>
+        <div style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: D.ink2 }}>THEY HANDED YOU A QUOTE?</div>
         <div style={{ display: "flex", gap: 8 }}>
           <button onClick={onPhoto} style={{ ...btnGhost, flex: 1 }}>Photograph it</button>
           <button onClick={onType} style={{ ...btnGhost, flex: 1 }}>Type it in</button>

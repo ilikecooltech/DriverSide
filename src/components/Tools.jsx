@@ -307,7 +307,7 @@ export function Tools({ setup, cars = [], owned = [], gas = null, loc = null, zi
           })}
         </div>
         {r.rows.length > 0 && (
-          <div style={{ border: `1px solid ${C.line}`, background: C.card, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 7, fontSize: 13.5 }}>
+          <div style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 7, fontSize: 13.5 }}>
             {r.rows.map(([k, v, strong]) => (
               <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontWeight: strong ? 800 : 400, borderTop: strong ? `1px solid ${C.line}` : "none", paddingTop: strong ? 7 : 0 }}>
                 <span>{k}</span>
@@ -321,7 +321,7 @@ export function Tools({ setup, cars = [], owned = [], gas = null, loc = null, zi
           <div>
             <Kicker style={{ marginBottom: 8 }}>HOW YOUR SAVED CARS FIT</Kicker>
             {r.list.map((c) => (
-              <button key={c.id} onClick={() => onOpenCar?.(c.id)} style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "11px 12px", marginBottom: 8, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left", color: C.ink, fontFamily: "inherit" }}>
+              <button key={c.id} onClick={() => onOpenCar?.(c.id)} style={{ borderRadius: 14, width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "11px 12px", marginBottom: 8, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left", color: C.ink, fontFamily: "inherit" }}>
                 <span style={{ fontSize: 13.5, fontWeight: 700 }}>{c.title}<span style={{ display: "block", fontWeight: 400, fontSize: 12, color: C.inkSoft }}>{fmt(c.price)}</span></span>
                 <span style={{ fontFamily: mono, fontSize: 11, fontWeight: 700, padding: "4px 8px", whiteSpace: "nowrap", background: c.over <= 0 ? C.greenBg : C.redBg, color: c.over <= 0 ? C.green : C.red }}>
                   {c.over <= 0 ? "FITS" : `${fmt(c.over)} OVER`}
@@ -354,7 +354,7 @@ export function Tools({ setup, cars = [], owned = [], gas = null, loc = null, zi
             <button
               key={c.key}
               onClick={() => onView({ calc: c.key, stage })}
-              style={{ minHeight: 112, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 8, padding: 12, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left", color: C.ink, fontFamily: "inherit" }}
+              style={{ borderRadius: 14, minHeight: 112, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 8, padding: 12, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left", color: C.ink, fontFamily: "inherit" }}
             >
               <span>
                 <span style={{ display: "block", fontFamily: heading, fontWeight: 700, fontSize: 17, lineHeight: 1.15 }}>{c.title}</span>
@@ -373,18 +373,18 @@ export function Tools({ setup, cars = [], owned = [], gas = null, loc = null, zi
             const on = s.key === stage;
             return (
               <button key={s.key} onClick={() => onView({ calc: null, stage: s.key })} aria-pressed={on}
-                style={{ flexShrink: 0, minHeight: 44, padding: "0 12px", border: `1px solid ${on ? C.ink : C.line}`, background: on ? C.ink : C.card, color: on ? "#fff" : C.ink, fontSize: 12.5, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>
+                style={{ borderRadius: 14, flexShrink: 0, minHeight: 44, padding: "0 12px", border: `1px solid ${on ? C.ink : C.line}`, background: on ? C.ink : C.card, color: on ? "#fff" : C.ink, fontSize: 12.5, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>
                 {s.label}
               </button>
             );
           })}
         </div>
         {(ADVICE[stage] || []).map((a) => (
-          <div key={a.t} style={{ border: `1px solid ${C.line}`, background: C.card, padding: "13px 14px", marginBottom: 8 }}>
+          <div key={a.t} style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: "13px 14px", marginBottom: 8 }}>
             <div style={{ fontSize: 14.5, fontWeight: 700, lineHeight: 1.35 }}>{a.t}</div>
             <div style={{ fontSize: 13.5, color: C.inkSoft, lineHeight: 1.55, marginTop: 4 }}>{a.b}</div>
             {a.calc && (
-              <button onClick={() => onView({ calc: a.calc, stage })} style={{ marginTop: 8, minHeight: 44, padding: "0 12px", border: `1px solid ${C.accent}`, background: "none", color: C.accentText, fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}>
+              <button onClick={() => onView({ calc: a.calc, stage })} style={{ borderRadius: 14, marginTop: 8, minHeight: 44, padding: "0 12px", border: `1px solid ${C.accent}`, background: "none", color: C.accentText, fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}>
                 Open the calculator: {CALCS.find((c) => c.key === a.calc).title} →
               </button>
             )}

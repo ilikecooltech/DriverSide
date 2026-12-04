@@ -108,7 +108,7 @@ export function VehicleDetail({ vehicle, listings, zip, saved, onSave, onAtDeale
         </div>
 
         {/* Price against this search's own listings. Asking prices, and it says so. */}
-        <section aria-label="Price" style={{ border: `1px solid ${C.line}`, background: C.card, padding: 14 }}>
+        <section aria-label="Price" style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12 }}>
             <div>
               <Kicker>THEY'RE ASKING</Kicker>
@@ -148,7 +148,7 @@ export function VehicleDetail({ vehicle, listings, zip, saved, onSave, onAtDeale
             <button
               onClick={() => onWatch(vehicle)}
               aria-pressed={watching}
-              style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", border: `1px solid ${watching ? C.accent : C.line}`, background: watching ? C.accentTint : C.card, cursor: "pointer", textAlign: "left", color: C.ink, fontFamily: "inherit" }}
+              style={{ borderRadius: 14, display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", border: `1px solid ${watching ? C.accent : C.line}`, background: watching ? C.accentTint : C.card, cursor: "pointer", textAlign: "left", color: C.ink, fontFamily: "inherit" }}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" /></svg>
               <span>
@@ -165,7 +165,7 @@ export function VehicleDetail({ vehicle, listings, zip, saved, onSave, onAtDeale
               setShareNote(r === "copied" ? "Copied. Paste it into a text." : r === "failed" ? "Couldn't open sharing on this device." : null);
               onShared?.("car", r);
             }}
-            style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left", color: C.ink, fontFamily: "inherit" }}
+            style={{ borderRadius: 14, display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left", color: C.ink, fontFamily: "inherit" }}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13" /></svg>
             <span>
@@ -181,7 +181,7 @@ export function VehicleDetail({ vehicle, listings, zip, saved, onSave, onAtDeale
           {lev.length ? (
             <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
               {lev.map((t) => (
-                <li key={t} style={{ background: C.accentTint, padding: "11px 12px", fontSize: 13.5, lineHeight: 1.5, color: C.ink }}>{t}</li>
+                <li key={t} style={{ borderRadius: 14, background: C.accentTint, padding: "11px 12px", fontSize: 13.5, lineHeight: 1.5, color: C.ink }}>{t}</li>
               ))}
             </ul>
           ) : (
@@ -194,7 +194,7 @@ export function VehicleDetail({ vehicle, listings, zip, saved, onSave, onAtDeale
         {specs.length > 0 && (
           <section aria-label="The car">
             <Kicker style={{ marginBottom: 8 }}>THE CAR</Kicker>
-            <dl style={{ margin: 0, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1, background: C.line, border: `1px solid ${C.line}` }}>
+            <dl style={{ borderRadius: 14, margin: 0, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1, background: C.line, border: `1px solid ${C.line}` }}>
               {specs.map(([k, v]) => (
                 <div key={k} style={{ background: C.card, padding: "9px 11px" }}>
                   <dt style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.1em", color: C.inkSoft }}>{k}</dt>
@@ -209,7 +209,7 @@ export function VehicleDetail({ vehicle, listings, zip, saved, onSave, onAtDeale
 
         <section aria-label="Out the door">
           <Kicker style={{ marginBottom: 8 }}>OUT THE DOOR, AT LEAST</Kicker>
-          <div style={{ border: `1px solid ${C.line}`, background: C.card, padding: "12px 14px", fontSize: 13.5, display: "flex", flexDirection: "column", gap: 7 }}>
+          <div style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: "12px 14px", fontSize: 13.5, display: "flex", flexDirection: "column", gap: 7 }}>
             <Row k="Asking price" v={fmt(vehicle.price)} />
             <Row k={otd.tx ? "Texas sales tax (6.25%)" : "Sales tax"} v={otd.tx ? fmt(otd.tax) : "Depends on your state"} />
             <Row k="Dealer fees" v="Ask for them itemized" />
@@ -234,7 +234,7 @@ export function VehicleDetail({ vehicle, listings, zip, saved, onSave, onAtDeale
         <button
           onClick={() => !saved && onSave(vehicle)}
           disabled={saved}
-          style={{
+          style={{ borderRadius: 14, 
             minHeight: 50, padding: "0 14px", cursor: saved ? "default" : "pointer",
             border: `1px solid ${saved ? C.green : C.ink}`, background: saved ? C.greenBg : C.card,
             color: saved ? C.green : C.ink, fontSize: 13, fontWeight: 700, whiteSpace: "nowrap",

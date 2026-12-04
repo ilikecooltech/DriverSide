@@ -75,12 +75,12 @@ export function AddOwnedCar({ gas, onAdd, onCancel }) {
   const preview = found ? toOwnedItem(found, { miles, milesPerYear: perYear, loanPayoff: payoff }) : null;
 
   return (
-    <div style={{ border: `1px solid ${C.accent}`, background: C.card, padding: 14, marginBottom: 12 }}>
+    <div style={{ borderRadius: 14, border: `1px solid ${C.accent}`, background: C.card, padding: 14, marginBottom: 12 }}>
       <Kicker color={C.accentText} style={{ letterSpacing: "0.08em", marginBottom: 10 }}>ADD A CAR YOU OWN</Kicker>
       <div role="tablist" style={{ display: "flex", gap: 6, marginBottom: 12 }}>
         {[["pick", "Year, make, model"], ["vin", "VIN"]].map(([k, t]) => (
           <button key={k} role="tab" aria-selected={mode === k} onClick={() => setMode(k)}
-            style={{ flex: 1, minHeight: 44, border: `1px solid ${mode === k ? C.ink : C.line}`, background: mode === k ? C.ink : C.card, color: mode === k ? "#fff" : C.ink, fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}>
+            style={{ borderRadius: 14, flex: 1, minHeight: 44, border: `1px solid ${mode === k ? C.ink : C.line}`, background: mode === k ? C.ink : C.card, color: mode === k ? "#fff" : C.ink, fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}>
             {t}
           </button>
         ))}

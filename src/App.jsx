@@ -781,6 +781,7 @@ export default function App() {
       <Shell desktop={desktop} context="" onHome={goFront}>
         <Start
           cars={cars}
+          owned={owned}
           archetypeName={archetype?.name || null}
           setup={setup}
           hasPass={hasPass}
@@ -979,6 +980,7 @@ export default function App() {
           {tab === "start" && (
             <Start
               cars={cars}
+              owned={owned}
               archetypeName={archetype?.name || null}
               setup={setup}
               hasPass={hasPass}

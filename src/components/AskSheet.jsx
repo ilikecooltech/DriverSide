@@ -132,9 +132,9 @@ export function AskSheet({ open, onClose, screen, setup, session, deal, car, gar
         borderTop: `3px solid #16233B`, boxShadow: "0 -8px 30px rgba(15,24,38,0.25)", paddingBottom: "env(safe-area-inset-bottom)",
       }}
     >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 8px 10px 16px", borderBottom: `1px solid ${C.line}`, background: C.card }}>
+        <div style={{ borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 8px 10px 16px", borderBottom: `1px solid ${C.line}`, background: C.card }}>
           <div>
-            <div style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color: C.inkSoft }}>ASK BUYNOTSOLD</div>
+            <div style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: C.inkSoft }}>ASK BUYNOTSOLD</div>
             <h2 id="ask-title" style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>On your side, on your numbers</h2>
           </div>
           <button onClick={onClose} aria-label="Close Ask" style={{ width: 44, height: 44, border: "none", background: "none", fontSize: 26, lineHeight: 1, color: C.inkSoft, cursor: "pointer" }}>×</button>
@@ -142,8 +142,8 @@ export function AskSheet({ open, onClose, screen, setup, session, deal, car, gar
 
         <div ref={listRef} style={{ flex: 1, overflowY: "auto", padding: "14px 16px", display: "flex", flexDirection: "column", gap: 12 }}>
           {shared.length > 0 && (
-            <div style={{ background: C.neutralTint, padding: "10px 12px", fontSize: 12.5, lineHeight: 1.5 }}>
-              <div style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.06em", color: C.inkSoft, marginBottom: 4 }}>ASK USES</div>
+            <div style={{ borderRadius: 14, background: C.neutralTint, padding: "10px 12px", fontSize: 12.5, lineHeight: 1.5 }}>
+              <div style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: C.inkSoft, marginBottom: 4 }}>ASK USES</div>
               {shared.map((l) => <div key={l}>{l}</div>)}
               <div style={{ color: C.inkSoft, marginTop: 4 }}>Never your name, contact info, the dealer's name or the VIN.</div>
             </div>
@@ -153,7 +153,7 @@ export function AskSheet({ open, onClose, screen, setup, session, deal, car, gar
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <div style={{ fontSize: 13, color: C.inkSoft }}>Try one of these, or ask your own.</div>
               {ideas.map((q) => (
-                <button key={q} onClick={() => send(q)} disabled={busy} style={{ textAlign: "left", minHeight: 44, padding: "10px 12px", border: `1px solid ${C.line}`, background: C.card, color: C.accentText, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: sans }}>
+                <button key={q} onClick={() => send(q)} disabled={busy} style={{ borderRadius: 14, textAlign: "left", minHeight: 44, padding: "10px 12px", border: `1px solid ${C.line}`, background: C.card, color: C.accentText, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: sans }}>
                   {q}
                 </button>
               ))}
@@ -164,7 +164,7 @@ export function AskSheet({ open, onClose, screen, setup, session, deal, car, gar
             m.role === "user" ? (
               <div key={i} style={{ alignSelf: "flex-end", maxWidth: "85%", background: "#16233B", color: "#FFFFFF", padding: "9px 12px", fontSize: 14.5, lineHeight: 1.45, whiteSpace: "pre-wrap" }}>{m.content}</div>
             ) : (
-              <div key={i} style={{ alignSelf: "flex-start", maxWidth: "92%", background: C.card, border: `1px solid ${C.line}`, padding: "10px 12px", fontSize: 14.5, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>
+              <div key={i} style={{ borderRadius: 14, alignSelf: "flex-start", maxWidth: "92%", background: C.card, border: `1px solid ${C.line}`, padding: "10px 12px", fontSize: 14.5, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>
                 {m.content}
                 {showsPassLine(m.content) && onSeePass && (
                   <button onClick={() => { onSeePass(); track("ask_pass_tapped", {}); }} style={{ display: "block", marginTop: 8, padding: 0, border: "none", background: "none", color: C.accentText, fontWeight: 700, fontSize: 13.5, cursor: "pointer", fontFamily: sans }}>
@@ -175,10 +175,10 @@ export function AskSheet({ open, onClose, screen, setup, session, deal, car, gar
             )
           ))}
           {busy && <div aria-live="polite" style={{ alignSelf: "flex-start", fontFamily: mono, fontSize: 11, color: C.inkSoft, letterSpacing: "0.08em" }}>THINKING…</div>}
-          {error && <div role="alert" style={{ background: C.amberBg, color: C.amberDark, padding: "10px 12px", fontSize: 13, fontWeight: 600 }}>{error}</div>}
+          {error && <div role="alert" style={{ borderRadius: 14, background: C.amberBg, color: C.amberDark, padding: "10px 12px", fontSize: 13, fontWeight: 600 }}>{error}</div>}
         </div>
 
-        <form onSubmit={(e) => { e.preventDefault(); send(); }} style={{ borderTop: `1px solid ${C.line}`, background: C.card, padding: "10px 12px 8px" }}>
+        <form onSubmit={(e) => { e.preventDefault(); send(); }} style={{ borderRadius: 14, borderTop: `1px solid ${C.line}`, background: C.card, padding: "10px 12px 8px" }}>
           <div style={{ display: "flex", gap: 8 }}>
             <label htmlFor="ask-input" style={{ position: "absolute", left: -9999 }}>Your question</label>
             <textarea

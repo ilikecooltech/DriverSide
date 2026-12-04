@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { C, mono, heading, fmt, stripes, reducedMotion } from "../theme.js";
+import { C, mono, heading, fmt, stripes, reducedMotion, sans } from "../theme.js";
 import { SCAN_STEPS } from "../data/decode.js";
 import { track } from "../lib/analytics.js";
 import { Kicker, PrimaryBtn, GhostBtn } from "./ui.jsx";
@@ -110,7 +110,7 @@ export function CaptureFlow({ onSeeDecode, onManual, pace = 650 }) {
       <h1 className="ds-sr">Your quote, decoded</h1>
       <Kicker>DECODED · 10 LINES · 14 COMPS · 42 SEC</Kicker>
       <div style={{ background: C.greenBg, padding: "26px 16px", textAlign: "center" }}>
-        <div style={{ fontFamily: mono, fontSize: 11, letterSpacing: "0.08em", color: C.green, fontWeight: 700 }}>YOUR LEVERAGE</div>
+        <div style={{ fontFamily: sans, fontSize: 12.5, letterSpacing: "0.05em", color: C.green, fontWeight: 700 }}>YOUR LEVERAGE</div>
         <div style={{ fontFamily: mono, fontSize: 42, fontWeight: 800, color: C.green, margin: "6px 0 2px" }}>{fmt(num)}</div>
         {countDone && <div style={{ fontFamily: mono, fontSize: 15, fontWeight: 700, color: C.green }}>and up to $3,761</div>}
         <div style={{ fontSize: 12.5, color: C.ink, marginTop: 10 }}>found on their sheet, in their math, at their asking price</div>

@@ -38,7 +38,7 @@ function SetupEditor({ setup, onSave, onCancel }) {
     { k: "tradePayoff", label: "Trade loan payoff", pre: "$", min: 0, max: 60000, step: 250 },
   ];
   return (
-    <div style={{ border: `1px solid ${C.accent}`, background: C.card, padding: 14, marginBottom: 16 }}>
+    <div style={{ borderRadius: 14, border: `1px solid ${C.accent}`, background: C.card, padding: 14, marginBottom: 16 }}>
       <Kicker color={C.accentText} style={{ letterSpacing: "0.08em", marginBottom: 10 }}>EDIT YOUR SHOPPING SETUP</Kicker>
       <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 10 }}>
         {T.map((f) => (
@@ -50,7 +50,7 @@ function SetupEditor({ setup, onSave, onCancel }) {
               onChange={(e) => setV({ ...v, [f.k]: f.max ? e.target.value.slice(0, f.max) : e.target.value })}
               placeholder={f.ph}
               inputMode={f.numeric ? "numeric" : undefined}
-              style={{ width: "100%", boxSizing: "border-box", minHeight: 44, padding: "8px 10px", border: `1px solid ${C.line}`, background: C.paper, fontFamily: f.mono ? mono : "inherit", fontSize: 14, fontWeight: 600, color: C.ink }}
+              style={{ borderRadius: 14, width: "100%", boxSizing: "border-box", minHeight: 44, padding: "8px 10px", border: `1px solid ${C.line}`, background: C.paper, fontFamily: f.mono ? mono : "inherit", fontSize: 14, fontWeight: 600, color: C.ink }}
             />
           </div>
         ))}
@@ -63,7 +63,7 @@ function SetupEditor({ setup, onSave, onCancel }) {
         These drive your Shop results, the financing check, and every trade calculation.
       </div>
       <div style={{ display: "flex", gap: 8 }}>
-        <button onClick={onCancel} style={{ flex: 1, minHeight: 44, border: `1px solid ${C.line}`, background: C.card, fontSize: 13, fontWeight: 700, color: C.ink, cursor: "pointer" }}>Cancel</button>
+        <button onClick={onCancel} style={{ borderRadius: 14, flex: 1, minHeight: 44, border: `1px solid ${C.line}`, background: C.card, fontSize: 13, fontWeight: 700, color: C.ink, cursor: "pointer" }}>Cancel</button>
         <PrimaryBtn
           onClick={() => onSave({
             ...v,
@@ -100,7 +100,7 @@ export function Profile({
       {!hideBack && <button onClick={onBack} style={{ minHeight: 44, background: "none", border: "none", color: C.inkSoft, fontSize: 13, fontWeight: 700, cursor: "pointer", padding: 0, marginBottom: 4 }}>← Back</button>}
 
       {isGuest && (
-        <div style={{ border: `1px solid ${C.amber}`, background: C.amberBg, padding: "12px 14px", marginBottom: 16 }}>
+        <div style={{ borderRadius: 14, border: `1px solid ${C.amber}`, background: C.amberBg, padding: "12px 14px", marginBottom: 16 }}>
           <Kicker color={C.amberDark} style={{ marginBottom: 6 }}>BROWSING AS A GUEST</Kicker>
           <div style={{ fontSize: 12.5, color: C.amberDark, lineHeight: 1.55, marginBottom: 10 }}>
             Everything here works and stays on this device. An account only adds what a phone can't do on its own —
@@ -115,7 +115,7 @@ export function Profile({
         </div>
       )}
 
-      <div style={{ border: `1px solid ${C.line}`, background: C.card, padding: 14, display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
+      <div style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: 14, display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
         <span style={{ width: 44, height: 44, border: `1.5px solid ${C.ink}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: heading, fontWeight: 600, fontSize: 18, flexShrink: 0 }}>{initial}</span>
         <span style={{ flex: 1 }}>
           <span style={{ display: "block", fontSize: 15, fontWeight: 700 }}>{displayName}</span>
@@ -126,7 +126,7 @@ export function Profile({
       </div>
 
       <Kicker style={{ marginBottom: 6 }}>WHERE YOU SHOP</Kicker>
-      <div style={{ border: `1px solid ${C.line}`, background: C.card, padding: 14, marginBottom: 16, display: "flex", flexDirection: "column", gap: 10 }}>
+      <div style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: 14, marginBottom: 16, display: "flex", flexDirection: "column", gap: 10 }}>
         <div style={{ fontSize: 14, fontWeight: 700 }}>Bring cars in from any site</div>
         <div style={{ fontSize: 13, color: C.inkSoft, lineHeight: 1.5 }}>
           AutoTrader, CarGurus, Cars.com, Carvana, Facebook and dealer sites don't let apps read your saved cars, and we won't
@@ -177,13 +177,13 @@ export function Profile({
           style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", minHeight: 48, border: "none", borderBottom: `1px dashed ${C.line}`, background: "none", cursor: "pointer", fontSize: 13.5, color: isGuest ? C.inkSoft : C.ink, padding: 0, textAlign: "left" }}
         >
           <span>{t}</span>
-          <span style={{ fontFamily: mono, fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", padding: "6px 10px", border: `1px solid ${!isGuest && al[i] ? C.green : C.dash}`, background: !isGuest && al[i] ? C.greenBg : C.card, color: !isGuest && al[i] ? C.green : C.inkSoft }}>
+          <span style={{ borderRadius: 14, fontFamily: mono, fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", padding: "6px 10px", border: `1px solid ${!isGuest && al[i] ? C.green : C.dash}`, background: !isGuest && al[i] ? C.greenBg : C.card, color: !isGuest && al[i] ? C.green : C.inkSoft }}>
             {!isGuest && al[i] ? "ON" : "OFF"}
           </span>
         </button>
       ))}
 
-      <div style={{ background: C.accentTint, padding: "12px 14px", fontSize: 12.5, lineHeight: 1.55, marginTop: 16 }}>
+      <div style={{ borderRadius: 14, background: C.accentTint, padding: "12px 14px", fontSize: 12.5, lineHeight: 1.55, marginTop: 16 }}>
         <b>Our only promise that matters:</b> your data is never sold, never shown to a dealer, and deleted the day you
         ask. We make money when you subscribe — not when you buy a car.
       </div>
@@ -226,7 +226,7 @@ function AccountPanel({ account, sync, cloudOn, onSignOut, onSignOutEverywhere, 
   return (
     <section aria-labelledby="acct-h" style={{ marginTop: 18, display: "flex", flexDirection: "column", gap: 8 }}>
       <h2 id="acct-h" style={{ margin: 0, fontFamily: mono, fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: C.inkSoft }}>Your account</h2>
-      <div style={{ border: `1px solid ${C.line}`, background: C.card, padding: "12px 14px" }}>
+      <div style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: "12px 14px" }}>
         <div style={{ fontSize: 15, fontWeight: 700, wordBreak: "break-all" }}>{who}</div>
         <p role="status" style={{ margin: "4px 0 0", fontSize: 13, lineHeight: 1.45, color: sync.status === "error" ? C.amberDark : C.inkSoft }}>{line}</p>
       </div>

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { C, mono, heading, fmt, pmt, reducedMotion } from "../theme.js";
+import { C, mono, heading, fmt, pmt, reducedMotion, sans } from "../theme.js";
 import { STEP_BOUNDS, dealerMath, buildScripts } from "../data/decode.js";
 import { Kicker, DecodeLine, StepperRow, PrimaryBtn, useDesktop } from "./ui.jsx";
 import { lotLeverage } from "../data/leverage.js";
@@ -126,7 +126,7 @@ export function Decoder({ deal, hasPass, onGate, onMedian, onFreshStart }) {
           <div style={{ fontSize: 12, color: C.inkSoft, marginBottom: 12 }}>
             {deal.miles ? `${deal.miles} · ` : ""}decoded quote{deal.daysOnLot ? ` · ${deal.daysOnLot} days on lot` : ""}
           </div>
-          <div style={{ background: C.greenBg, padding: "14px 16px" }}>
+          <div style={{ borderRadius: 14, background: C.greenBg, padding: "14px 16px" }}>
             <div style={{ fontSize: 15, fontWeight: 700, color: C.ink, marginBottom: 8 }}>{verdictLine}</div>
             {[
               deal.junkTotal > 0 && ["Removable add-on fees", fmt(deal.junkTotal)],
@@ -167,7 +167,7 @@ export function Decoder({ deal, hasPass, onGate, onMedian, onFreshStart }) {
           ))}
           {deal.fairRows.map((r) => (
             <div key={r.name} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, color: C.inkSoft }}>
-              <span style={{ background: C.greenBg, color: C.green, fontFamily: mono, fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", padding: "4px 8px" }}>FAIR</span>
+              <span style={{ borderRadius: 99, background: C.greenBg, color: C.green, fontFamily: mono, fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", padding: "4px 8px" }}>FAIR</span>
               <span style={{ flex: 1, fontSize: 13 }}>{r.name}</span>
               <span style={{ fontFamily: mono, fontSize: 13, fontWeight: 700, color: C.ink }}>{fmt(r.amt)}</span>
             </div>
@@ -187,18 +187,18 @@ export function Decoder({ deal, hasPass, onGate, onMedian, onFreshStart }) {
                   [fmt(market.median), "MEDIAN"],
                   [`$${(market.low / 1000).toFixed(1)}–${(market.high / 1000).toFixed(1)}k`, "RANGE"],
                 ].map(([v, k]) => (
-                  <div key={k} style={{ flex: 1, border: `1px solid ${C.line}`, background: C.card, padding: "10px 6px", textAlign: "center" }}>
+                  <div key={k} style={{ borderRadius: 14, flex: 1, border: `1px solid ${C.line}`, background: C.card, padding: "10px 6px", textAlign: "center" }}>
                     <div style={{ fontFamily: mono, fontSize: 14, fontWeight: 800 }}>{v}</div>
                     <div style={{ fontSize: 12, color: C.inkSoft, fontWeight: 700 }}>{k}</div>
                   </div>
                 ))}
               </div>
               {overMarket > 0 ? (
-                <div style={{ background: C.amberBg, padding: "11px 14px", fontSize: 13, fontWeight: 700, color: C.amberDark }}>
+                <div style={{ borderRadius: 14, background: C.amberBg, padding: "11px 14px", fontSize: 13, fontWeight: 700, color: C.amberDark }}>
                   This quote is {fmt(overMarket)} above the live median. Anchor your counter at or below {fmt(market.median)}.
                 </div>
               ) : (
-                <div style={{ background: C.greenBg, padding: "11px 14px", fontSize: 13, fontWeight: 700, color: C.green }}>
+                <div style={{ borderRadius: 14, background: C.greenBg, padding: "11px 14px", fontSize: 13, fontWeight: 700, color: C.green }}>
                   At or below the live median. The price is fair — focus on fees and financing.
                 </div>
               )}
@@ -224,12 +224,12 @@ export function Decoder({ deal, hasPass, onGate, onMedian, onFreshStart }) {
                     <span style={{ flex: 1, fontSize: 12.5, fontWeight: 700, color: C.ink, textAlign: "left" }}>
                       {market.comps?.length || 4} named comps — dealer, miles, days on lot
                     </span>
-                    <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.1em", background: C.accentTint, color: C.accentText, padding: "3px 7px" }}>DEAL PASS</span>
+                    <span style={{ borderRadius: 99, fontFamily: mono, fontSize: 12, letterSpacing: "0.1em", background: C.accentTint, color: C.accentText, padding: "3px 7px" }}>DEAL PASS</span>
                   </button>
                 )}
               </div>
               {dm && (
-                <div style={{ border: `1px solid ${C.line}`, background: C.card, padding: "12px 14px", marginTop: 10 }}>
+                <div style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: "12px 14px", marginTop: 10 }}>
                   <div style={{ fontSize: 12.5, lineHeight: 1.5, color: C.ink }}>
                     Dealers buy used inventory at ~85–90% of market. Their est. all-in on this car is{" "}
                     <b style={{ fontFamily: mono }}>{fmt(dm.acq)}</b> — the ask bakes in{" "}
@@ -279,7 +279,7 @@ export function Decoder({ deal, hasPass, onGate, onMedian, onFreshStart }) {
           ) : (
             <div style={{ fontSize: 12.5, color: C.inkSoft, padding: "4px 0 8px" }}>No trade on this deal.</div>
           )}
-          <div style={{ border: `1px solid ${C.line}`, background: C.card, padding: 14, marginTop: 8 }}>
+          <div style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: 14, marginTop: 8 }}>
             <Kicker color={C.accentText} style={{ letterSpacing: "0.08em", marginBottom: 6 }}>THE ONE NUMBER — DON'T LET THEM SPLIT IT</Kicker>
             <div style={{ fontSize: 12.5, lineHeight: 1.5, color: C.inkSoft, marginBottom: 12 }}>
               Price and trade are one conversation. Enter any offer they make; only the spread matters.
@@ -322,7 +322,7 @@ export function Decoder({ deal, hasPass, onGate, onMedian, onFreshStart }) {
             can see they exist and count them, you cannot read them. */}
         <div ref={refs.say} style={{ padding: "22px 0 88px" }}>
           <div style={{ background: C.ink, color: C.onInk, padding: 16 }}>
-            <div style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", opacity: 0.7, marginBottom: 10 }}>
+            <div style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", opacity: 0.7, marginBottom: 10 }}>
               YOUR SCRIPTS — {market ? "LIVE MARKET NUMBERS" : "SAY IT LIKE THIS"}
             </div>
 
@@ -338,7 +338,7 @@ export function Decoder({ deal, hasPass, onGate, onMedian, onFreshStart }) {
                     {!locked && (
                       <button
                         onClick={() => copyScript(i, sc.body)}
-                        style={{ marginLeft: "auto", minHeight: 32, padding: "0 10px", border: `1px solid ${C.dash}`, background: "none", color: C.onInk, fontFamily: mono, fontSize: 12, letterSpacing: "0.06em", cursor: "pointer" }}
+                        style={{ borderRadius: 14, marginLeft: "auto", minHeight: 32, padding: "0 10px", border: `1px solid ${C.dash}`, background: "none", color: C.onInk, fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", cursor: "pointer" }}
                       >
                         {copied === i ? "COPIED" : "COPY"}
                       </button>
@@ -362,7 +362,7 @@ export function Decoder({ deal, hasPass, onGate, onMedian, onFreshStart }) {
                       style={{
                         position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center",
                         border: "none", background: "rgba(22,35,59,0.35)", color: C.onInk,
-                        fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", fontWeight: 700, cursor: "pointer",
+                        fontFamily: sans, fontSize: 12.5, letterSpacing: "0.05em", fontWeight: 700, cursor: "pointer",
                       }}
                     >
                       🔒 DEAL PASS

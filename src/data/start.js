@@ -5,9 +5,10 @@
    testable, and so adding a door later is a data change rather than JSX
    surgery. */
 
-/* Five doors, in the order a buyer's urgency runs — the dealer door is
-   first and loudest because someone standing at a desk right now has the
-   least time and the most to lose.
+/* The doors. "Just looking" leads because it is where most people are
+   (Darrell, Dec 4); the dealer door sits right beside it and stays the
+   loudest (dark tile) because someone standing at a desk right now has
+   the least time and the most to lose.
 
    `dest` is where the door lands. `needsGoal` marks the one surface that
    genuinely can't work without an archetype (Shop ranks against it);
@@ -15,19 +16,19 @@
    to the same toolbox — nothing here is a funnel." */
 export const JOURNEY_DOORS = [
   {
+    key: "shop",
+    title: "Just looking",
+    blurb: "Cars near you, ranked by fit and fair price.",
+    cta: "SHOP →",
+    dest: { tab: "shop", needsGoal: true },
+  },
+  {
     key: "dealer",
     urgent: true,
     title: "I'm at a dealer",
     blurb: "Save and rank the cars you drive, then work the deal.",
     cta: "START →",
     dest: { tab: "dealer", dealView: "home" },
-  },
-  {
-    key: "shop",
-    title: "Just looking",
-    blurb: "Cars near you, ranked by fit and fair price.",
-    cta: "SHOP →",
-    dest: { tab: "shop", needsGoal: true },
   },
   {
     key: "garage",

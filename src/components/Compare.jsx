@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { C, mono, heading } from "../theme.js";
+import { C, mono, heading, sans } from "../theme.js";
 import { PrimaryBtn, useDesktop } from "./ui.jsx";
 import { compareTable, needsStats, researchLinks, sideBySideUrl, RESEARCH_CHECKLIST, AAA_SOURCE, valueLine } from "../data/compare.js";
 import { lookupStats } from "./CarStats.jsx";
@@ -74,7 +74,7 @@ export function Compare({ owned = [], cars = [], gas, onCarStats, onBack, onShop
         <div style={{ marginBottom: 10 }}>
           <label htmlFor="cmp-base" style={{ display: "block", fontFamily: mono, fontSize: 12, letterSpacing: "0.1em", color: C.inkSoft, marginBottom: 4 }}>COMPARE AGAINST</label>
           <select id="cmp-base" value={baseId || ""} onChange={(e) => setBaseId(e.target.value || null)}
-            style={{ width: "100%", minHeight: 44, border: `1px solid ${C.control}`, background: C.paper, color: C.ink, fontSize: 14, fontWeight: 600, padding: "0 8px" }}>
+            style={{ borderRadius: 14, width: "100%", minHeight: 44, border: `1px solid ${C.control}`, background: C.paper, color: C.ink, fontSize: 14, fontWeight: 600, padding: "0 8px" }}>
             {owned.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
           </select>
         </div>
@@ -90,7 +90,7 @@ export function Compare({ owned = [], cars = [], gas, onCarStats, onBack, onShop
               const on = picked.includes(c.id);
               return (
                 <button key={c.id} aria-pressed={on} onClick={() => toggle(c.id)}
-                  style={{ minHeight: 44, padding: "0 12px", border: `1px solid ${on ? C.ink : C.line}`, background: on ? C.ink : C.card, color: on ? C.onInk : C.ink, fontFamily: "inherit", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+                  style={{ borderRadius: 14, minHeight: 44, padding: "0 12px", border: `1px solid ${on ? C.ink : C.line}`, background: on ? C.ink : C.card, color: on ? C.onInk : C.ink, fontFamily: "inherit", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
                   {on ? "✓ " : ""}{c.title}
                 </button>
               );
@@ -106,14 +106,14 @@ export function Compare({ owned = [], cars = [], gas, onCarStats, onBack, onShop
 
       {missing.length > 0 && (
         <button onClick={lookUpAll} disabled={loading}
-          style={{ width: "100%", minHeight: 48, marginBottom: 12, border: `1px solid ${C.accent}`, background: C.accentTint, color: C.accentText, fontFamily: "inherit", fontSize: 13.5, fontWeight: 700, cursor: "pointer" }}>
+          style={{ borderRadius: 14, width: "100%", minHeight: 48, marginBottom: 12, border: `1px solid ${C.accent}`, background: C.accentTint, color: C.accentText, fontFamily: "inherit", fontSize: 13.5, fontWeight: 700, cursor: "pointer" }}>
           {loading ? "Looking up safety, size and repairs…" : `Fill in safety, size and repairs for ${missing.length === 1 ? short(missing[0]) : `${missing.length} cars`}`}
         </button>
       )}
       {failed > 0 && !loading && <p role="alert" style={{ margin: "-6px 0 12px", fontSize: 12.5, color: C.red }}>Couldn't find {failed === 1 ? "one car" : `${failed} cars`}. The rest are filled in.</p>}
 
       {cols.length > 0 && (
-        <div ref={tableRef} role="region" aria-label="Comparison table" tabIndex={0} style={{ overflowX: "auto", border: `1px solid ${C.line}`, background: C.card, marginBottom: 14 }}>
+        <div ref={tableRef} role="region" aria-label="Comparison table" tabIndex={0} style={{ borderRadius: 14, overflowX: "auto", border: `1px solid ${C.line}`, background: C.card, marginBottom: 14 }}>
           <table style={{ borderCollapse: "collapse", width: "100%", minWidth: labelW + cols.length * colW, fontSize: 13 }}>
             <caption className="ds-sr">{base ? `${base.title} compared with ${chosen.map((c) => c.title).join(", ")}` : "Cars compared"}</caption>
             <thead>
@@ -123,7 +123,7 @@ export function Compare({ owned = [], cars = [], gas, onCarStats, onBack, onShop
                 </th>
                 {cols.map((c, i) => (
                   <th key={c.id} scope="col" style={{ textAlign: "left", verticalAlign: "bottom", padding: 10, width: colW, borderBottom: `1.5px solid ${C.ink}`, background: base && i === 0 ? C.neutralTint : C.card }}>
-                    <div style={{ fontFamily: mono, fontSize: 11, letterSpacing: "0.08em", color: base && i === 0 ? C.ink : C.accentText, fontWeight: 700 }}>{base && i === 0 ? "YOURS" : "SHOPPING"}</div>
+                    <div style={{ fontFamily: sans, fontSize: 12.5, letterSpacing: "0.05em", color: base && i === 0 ? C.ink : C.accentText, fontWeight: 700 }}>{base && i === 0 ? "YOURS" : "SHOPPING"}</div>
                     <div style={{ fontSize: 13.5, fontWeight: 700, lineHeight: 1.25 }}>{c.title}</div>
                   </th>
                 ))}
@@ -132,7 +132,7 @@ export function Compare({ owned = [], cars = [], gas, onCarStats, onBack, onShop
             {sections.map((s) => (
               <tbody key={s.key}>
                 <tr>
-                  <th colSpan={cols.length + 1} scope="colgroup" style={{ textAlign: "left", padding: "12px 10px 4px", fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color: C.inkSoft, borderBottom: `1px solid ${C.line}` }}>
+                  <th colSpan={cols.length + 1} scope="colgroup" style={{ textAlign: "left", padding: "12px 10px 4px", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: C.inkSoft, borderBottom: `1px solid ${C.line}` }}>
                     {s.title.toUpperCase()}
                   </th>
                 </tr>
@@ -182,7 +182,7 @@ export function Compare({ owned = [], cars = [], gas, onCarStats, onBack, onShop
         {cols.length > 0 && (
           <div style={{ display: "grid", gap: 8, marginBottom: 12 }}>
             {cols.map((c) => (
-              <div key={c.id} style={{ border: `1px solid ${C.line}`, background: C.card, padding: "8px 12px" }}>
+              <div key={c.id} style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: "8px 12px" }}>
                 <div style={{ fontSize: 13.5, fontWeight: 700 }}>{c.title}</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "0 14px" }}>
                   {researchLinks(c).map((l) => (

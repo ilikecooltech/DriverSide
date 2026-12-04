@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { C, mono, heading, fmt } from "../theme.js";
+import { C, mono, heading, fmt, sans } from "../theme.js";
 import { Kicker, Corners, PrimaryBtn } from "./ui.jsx";
 import { planNumbers } from "./Modes.jsx";
 
@@ -19,7 +19,7 @@ export function Walked({ deal, median, onGarage }) {
         <div style={{ fontSize: 13, color: C.inkSoft, lineHeight: 1.55, marginBottom: 16 }}>
           The car is still listed. Every day it sits, your position improves — and we're watching it so you don't have to.
         </div>
-        <div style={{ border: `1px solid ${C.line}`, background: C.card, padding: 14, marginBottom: 14 }}>
+        <div style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: 14, marginBottom: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
             <div>
               <div style={{ fontSize: 15, fontWeight: 700 }}>{shortName}</div>
@@ -43,15 +43,15 @@ export function Walked({ deal, median, onGarage }) {
             ))}
           </div>
         </div>
-        <div style={{ background: C.accentTint, padding: "12px 14px", fontSize: 13, lineHeight: 1.5, marginBottom: 14 }}>
+        <div style={{ borderRadius: 14, background: C.accentTint, padding: "12px 14px", fontSize: 13, lineHeight: 1.5, marginBottom: 14 }}>
           <b>Your number stands.</b> {fmt(n.target)} doesn't expire because you left the building. If they call, it's because the math finally caught up with them.
         </div>
         {!called ? (
-          <button onClick={() => setCalled(true)} style={{ width: "100%", minHeight: 50, border: `1px solid ${C.line}`, background: C.card, fontSize: 13.5, fontWeight: 700, color: C.accentText, cursor: "pointer", marginBottom: 14 }}>
+          <button onClick={() => setCalled(true)} style={{ borderRadius: 14, width: "100%", minHeight: 50, border: `1px solid ${C.line}`, background: C.card, fontSize: 13.5, fontWeight: 700, color: C.accentText, cursor: "pointer", marginBottom: 14 }}>
             ▷ Simulate: the dealer calls back
           </button>
         ) : (
-          <div style={{ position: "relative", border: `1px solid ${C.line}`, padding: 14, marginBottom: 14 }}>
+          <div style={{ borderRadius: 14, position: "relative", border: `1px solid ${C.line}`, padding: 14, marginBottom: 14 }}>
             <Corners />
             <Kicker color={C.amber} style={{ letterSpacing: "0.08em", marginBottom: 6 }}>THEY CALLED · NEW OFFER ON THE TABLE</Kicker>
             {[
@@ -63,7 +63,7 @@ export function Walked({ deal, median, onGarage }) {
                 <span style={{ fontFamily: mono, fontWeight: 800, color }}>{v}</span>
               </div>
             ))}
-            <div style={{ background: C.amberBg, color: C.amberDark, padding: "10px 12px", fontSize: 12.5, fontWeight: 700, marginTop: 8 }}>
+            <div style={{ borderRadius: 14, background: C.amberBg, color: C.amberDark, padding: "10px 12px", fontSize: 12.5, fontWeight: 700, marginTop: 8 }}>
               $500 above your number — and {fmt(deal.asking - counter)} of movement since you walked. Hold. Repeat your number once, then be quiet. They moved first; they'll move again.
             </div>
             <button onClick={() => setCalled(false)} style={{ width: "100%", minHeight: 44, border: "none", background: "none", color: C.accentText, fontSize: 12.5, fontWeight: 700, cursor: "pointer", marginTop: 6 }}>↺ Reset simulation</button>
@@ -104,9 +104,9 @@ export function Receipt({ deal, median, onDone }) {
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0 }}>
       <div style={{ flex: 1, overflowY: "auto", padding: 16, minHeight: 0 }}>
-        <div style={{ position: "relative", background: C.ink, color: C.onInk, padding: 22, textAlign: "center", marginBottom: 16, border: `1px solid ${C.line}` }}>
+        <div style={{ borderRadius: 14, position: "relative", background: C.ink, color: C.onInk, padding: 22, textAlign: "center", marginBottom: 16, border: `1px solid ${C.line}` }}>
           <Corners color="rgba(255,255,255,0.45)" />
-          <div style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", opacity: 0.7 }}>VS THEIR FIRST SHEET, YOU KEPT</div>
+          <div style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", opacity: 0.7 }}>VS THEIR FIRST SHEET, YOU KEPT</div>
           <div style={{ fontFamily: mono, fontSize: 44, fontWeight: 800, margin: "6px 0 2px", color: C.onNavySuccess }}>{fmt(kept)}</div>
           <div style={{ fontSize: 13, opacity: 0.85 }}>{deal.vehicle} · signed at {fmt(n.target)}</div>
         </div>
@@ -158,7 +158,7 @@ export function FreshStart({ deal, onStart }) {
         <div style={{ fontSize: 13, color: C.inkSoft, lineHeight: 1.55, marginBottom: 16 }}>
           You'd carry {fmt(gap)} of the {deal.trade.car.split(" ").pop()} into any new loan. No one selling cars will tell you that. We will — with the way out.
         </div>
-        <div style={{ border: `1px solid ${C.line}`, background: C.card, padding: 14, marginBottom: 14 }}>
+        <div style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: 14, marginBottom: 14 }}>
           <Kicker style={{ letterSpacing: "0.08em", marginBottom: 6 }}>{deal.trade.car.toUpperCase()} · UNDERWATER</Kicker>
           {[
             ["Loan payoff", fmt(deal.trade.payoff)],
@@ -177,15 +177,15 @@ export function FreshStart({ deal, onStart }) {
             Closing at about ${monthly}/mo on its own — your payments outrun the depreciation.
           </div>
         </div>
-        <div style={{ border: `1px solid ${C.line}`, background: C.card, padding: 14, marginBottom: 14 }}>
+        <div style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: 14, marginBottom: 14 }}>
           <Kicker color={C.accentText} style={{ letterSpacing: "0.08em", marginBottom: 8 }}>SPEED IT UP — EXTRA TOWARD PAYOFF</Kicker>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
             <span style={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>Extra per month</span>
-            <button onClick={() => setExtra(Math.max(0, extra - 25))} aria-label="Less extra payment" style={{ width: 44, height: 44, border: `1px solid ${C.line}`, background: C.paper, fontSize: 18, fontWeight: 700, cursor: "pointer", color: C.ink }}>−</button>
+            <button onClick={() => setExtra(Math.max(0, extra - 25))} aria-label="Less extra payment" style={{ borderRadius: 14, width: 44, height: 44, border: `1px solid ${C.line}`, background: C.paper, fontSize: 18, fontWeight: 700, cursor: "pointer", color: C.ink }}>−</button>
             <span style={{ fontFamily: mono, fontSize: 15, fontWeight: 800, width: 60, textAlign: "center" }}>${extra}</span>
-            <button onClick={() => setExtra(Math.min(300, extra + 25))} aria-label="More extra payment" style={{ width: 44, height: 44, border: `1px solid ${C.line}`, background: C.paper, fontSize: 18, fontWeight: 700, cursor: "pointer", color: C.ink }}>+</button>
+            <button onClick={() => setExtra(Math.min(300, extra + 25))} aria-label="More extra payment" style={{ borderRadius: 14, width: 44, height: 44, border: `1px solid ${C.line}`, background: C.paper, fontSize: 18, fontWeight: 700, cursor: "pointer", color: C.ink }}>+</button>
           </div>
-          <div style={{ background: C.greenBg, padding: "12px 14px", textAlign: "center" }}>
+          <div style={{ borderRadius: 14, background: C.greenBg, padding: "12px 14px", textAlign: "center" }}>
             <div style={{ fontFamily: mono, fontSize: 26, fontWeight: 800, color: C.green }}>{months} months</div>
             <div style={{ fontSize: 12, color: C.ink }}>until you're above water — around <b>{date}</b>. We'll re-check the market for you then.</div>
           </div>

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { C, mono, heading, fmt } from "../theme.js";
+import { C, mono, heading, fmt, sans } from "../theme.js";
 import { Kicker, PrimaryBtn, StepperRow } from "./ui.jsx";
 
 /* 4a mode switch, 2a Prep Mode, 2b Table Mode. Table Mode is a
@@ -61,19 +61,19 @@ export function ModeSwitch({ mode, setMode, onOpen, onOutcome }) {
         <div style={{ fontSize: 13, color: C.inkSoft, lineHeight: 1.55, marginBottom: 16 }}>The app changes shape for the room you're in.</div>
         {card("prep", "Prep Mode", "At home, before. Full decode, homework checklist, your numbers on paper, practice. Reads like a document.")}
         {card("table", "Table Mode", "In the dealership. Three numbers, the concession tally, spread check, one script line. Reads like an instrument.")}
-        <div style={{ border: `1px solid ${C.line}`, background: C.card, padding: 14, marginBottom: 16 }}>
+        <div style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: 14, marginBottom: 16 }}>
           <button onClick={() => setAuto(!auto)} style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 44, border: "none", background: "none", cursor: "pointer", textAlign: "left", padding: 0 }}>
             <span style={{ flex: 1 }}>
               <span style={{ display: "block", fontSize: 14, fontWeight: 700, color: C.ink }}>Switch automatically</span>
               <span style={{ display: "block", fontSize: 12, color: C.inkSoft, marginTop: 2 }}>Table Mode turns on when you arrive at a saved dealer's address — and off when you leave.</span>
             </span>
-            <span style={{ fontFamily: mono, fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", padding: "6px 10px", border: `1px solid ${auto ? C.green : C.dash}`, background: auto ? C.greenBg : C.card, color: auto ? C.green : C.inkSoft }}>{auto ? "ON" : "OFF"}</span>
+            <span style={{ borderRadius: 14, fontFamily: mono, fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", padding: "6px 10px", border: `1px solid ${auto ? C.green : C.dash}`, background: auto ? C.greenBg : C.card, color: auto ? C.green : C.inkSoft }}>{auto ? "ON" : "OFF"}</span>
           </button>
           <div style={{ fontSize: 11.5, color: C.inkSoft, borderTop: `1px dashed ${C.line}`, marginTop: 10, paddingTop: 8 }}>
             Location is used on-device, only for this switch. Never shared, never stored.
           </div>
         </div>
-        <div style={{ background: C.accentTint, padding: "12px 14px", fontSize: 12.5, lineHeight: 1.5 }}>
+        <div style={{ borderRadius: 14, background: C.accentTint, padding: "12px 14px", fontSize: 12.5, lineHeight: 1.5 }}>
           <b>Now showing:</b> {prep ? "the full decode, checklist and scripts — the document." : "target / walk / won, the tally and spread check — the instrument."}
         </div>
         <Kicker style={{ margin: "18px 0 4px" }}>AFTER THE TABLE — HOW DID IT END?</Kicker>
@@ -106,9 +106,9 @@ export function PrepMode({ deal, median, onTable }) {
         <div style={{ fontSize: 13, color: C.inkSoft, lineHeight: 1.55, marginBottom: 16 }}>
           You're seeing the {deal.vehicle.split(" ").slice(1, 3).join(" ")} soon. Everything below takes about 20 minutes.
         </div>
-        <div style={{ background: C.greenBg, padding: "12px 14px", marginBottom: 16 }}>
+        <div style={{ borderRadius: 14, background: C.greenBg, padding: "12px 14px", marginBottom: 16 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color: C.green, fontWeight: 700 }}>YOUR LEVERAGE, DECODED</span>
+            <span style={{ fontFamily: sans, fontSize: 12.5, letterSpacing: "0.05em", color: C.green, fontWeight: 700 }}>YOUR LEVERAGE, DECODED</span>
             <span style={{ fontFamily: mono, fontSize: 15, fontWeight: 800, color: C.green }}>
               {over > 0 ? `${fmt(n.leverage)}–${fmt(n.leverage + over)}` : fmt(n.leverage)}
             </span>
@@ -127,7 +127,7 @@ export function PrepMode({ deal, median, onTable }) {
             <span style={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: chk[i] ? C.inkSoft : C.ink }}>{t}</span>
           </button>
         ))}
-        <div style={{ border: `1px solid ${C.line}`, background: C.card, padding: 14, marginTop: 16 }}>
+        <div style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: 14, marginTop: 16 }}>
           <Kicker style={{ letterSpacing: "0.08em", marginBottom: 8 }}>YOUR NUMBERS — PUT THEM ON PAPER</Kicker>
           {[
             ["Opening counter", fmt(n.open), C.ink],
@@ -145,7 +145,7 @@ export function PrepMode({ deal, median, onTable }) {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, border: `1px dashed ${C.dash}`, padding: 12, color: C.inkSoft }}>
           <span style={{ flex: 1, fontSize: 12.5, fontWeight: 700 }}>Practice tonight — role-play the finance manager</span>
-          <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.1em", background: C.neutralTint, padding: "3px 7px" }}>COMING SOON</span>
+          <span style={{ borderRadius: 99, fontFamily: mono, fontSize: 12, letterSpacing: "0.1em", background: C.neutralTint, padding: "3px 7px" }}>COMING SOON</span>
         </div>
       </div>
       <div style={{ borderTop: `1px solid ${C.line}`, background: C.paper, padding: "10px 16px" }}>
@@ -205,7 +205,7 @@ export function TableMode({ deal, median, onFullDecode }) {
           </button>
         ))}
         {allWon && (
-          <div style={{ background: C.greenBg, color: C.green, padding: "11px 14px", fontSize: 13.5, fontWeight: 700, marginTop: 8 }}>
+          <div style={{ borderRadius: 14, background: C.greenBg, color: C.green, padding: "11px 14px", fontSize: 13.5, fontWeight: 700, marginTop: 8 }}>
             Sheet is clean. Now the price: anchor at {fmt(n.target)} and stop talking.
           </div>
         )}
@@ -224,10 +224,10 @@ export function TableMode({ deal, median, onFullDecode }) {
         <Kicker style={{ marginBottom: 8 }}>IF YOU FREEZE, READ THIS</Kicker>
         <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
           {["Clean the sheet", "Beat my rate", "Walk"].map((t, i) => (
-            <button key={t} onClick={() => setScriptIx(i)} style={{ flex: 1, minHeight: 44, cursor: "pointer", fontSize: 11, fontWeight: 700, border: `1px solid ${scriptIx === i ? C.ink : C.line}`, background: scriptIx === i ? C.ink : C.card, color: scriptIx === i ? C.onInk : C.ink, padding: 4 }}>{t}</button>
+            <button key={t} onClick={() => setScriptIx(i)} style={{ borderRadius: 14, flex: 1, minHeight: 44, cursor: "pointer", fontSize: 11, fontWeight: 700, border: `1px solid ${scriptIx === i ? C.ink : C.line}`, background: scriptIx === i ? C.ink : C.card, color: scriptIx === i ? C.onInk : C.ink, padding: 4 }}>{t}</button>
           ))}
         </div>
-        <div style={{ background: C.ink, color: C.onInk, padding: 16, fontSize: 17, lineHeight: 1.5, fontStyle: "italic", minHeight: 84 }}>
+        <div style={{ borderRadius: 12, background: C.ink, color: C.onInk, padding: 16, fontSize: 17, lineHeight: 1.5, fontStyle: "italic", minHeight: 84 }}>
           {typeof WLINES[scriptIx] === "function" ? WLINES[scriptIx](n.target) : WLINES[scriptIx]}
         </div>
       </div>
@@ -236,7 +236,7 @@ export function TableMode({ deal, median, onFullDecode }) {
           <div style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.1em", color: C.inkSoft }}>REMEMBER</div>
           <div style={{ fontSize: 12.5, fontWeight: 700 }}>You can leave. They can't.</div>
         </div>
-        <button onClick={onFullDecode} style={{ minHeight: 48, padding: "0 18px", border: `1px solid ${C.line}`, background: C.card, fontSize: 13, fontWeight: 700, color: C.ink, cursor: "pointer" }}>Full decode</button>
+        <button onClick={onFullDecode} style={{ borderRadius: 14, minHeight: 48, padding: "0 18px", border: `1px solid ${C.line}`, background: C.card, fontSize: 13, fontWeight: 700, color: C.ink, cursor: "pointer" }}>Full decode</button>
       </div>
     </div>
   );

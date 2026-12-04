@@ -100,7 +100,7 @@ export function BrandOpening({ onStart, onDealer }) {
             sticker still closes with its rule, just no claim on it. */}
         {kept ? (
           <div style={{ margin: "6px 14px 12px", borderTop: `2px solid ${H.ink}`, paddingTop: 8, display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10 }}>
-            <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.06em" }}>AVG KEPT PER DECODED DEAL</span>
+            <span style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em" }}>AVG KEPT PER DECODED DEAL</span>
             <span style={{ fontFamily: heading, fontWeight: 700, fontSize: 28, color: H.green }}>{kept}</span>
           </div>
         ) : (
@@ -114,7 +114,7 @@ export function BrandOpening({ onStart, onDealer }) {
       <div style={{ maxWidth: 340, margin: "22px auto 0", display: "flex", flexDirection: "column", gap: 10 }}>
         <button
           onClick={onStart}
-          style={{
+          style={{ borderRadius: 12, 
             minHeight: 60, padding: "11px 14px", border: "none", background: H.green, color: "#FFFFFF",
             cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
           }}
@@ -122,17 +122,17 @@ export function BrandOpening({ onStart, onDealer }) {
           <span style={{ fontFamily: heading, fontWeight: 700, fontSize: 19, letterSpacing: "0.04em" }}>
             START FREE <span aria-hidden="true">→</span>
           </span>
-          <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.04em" }}>NO ACCOUNT. TELL US YOUR SITUATION.</span>
+          <span style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em" }}>NO ACCOUNT. TELL US YOUR SITUATION.</span>
         </button>
         <button
           onClick={onDealer}
-          style={{
+          style={{ borderRadius: 14, 
             minHeight: 56, padding: "10px 14px", border: `1px solid ${ON_NAVY_MUTED}`, background: "transparent", color: "#FFFFFF",
             cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
           }}
         >
           <span style={{ fontFamily: heading, fontWeight: 700, fontSize: 17, letterSpacing: "0.04em" }}>I&apos;M AT A DEALER RIGHT NOW</span>
-          <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.04em", color: ON_NAVY_SOFT, lineHeight: 1.45 }}>
+          <span style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: ON_NAVY_SOFT, lineHeight: 1.45 }}>
             SKIP AHEAD: RANK YOUR TEST DRIVES, WORK THE DEAL
           </span>
         </button>

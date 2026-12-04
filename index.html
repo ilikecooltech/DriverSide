@@ -18,7 +18,7 @@
     <style>
       body { margin: 0; }
       :focus { outline: none; }
-      :focus-visible { outline: 2px solid #2B5A87; outline-offset: 2px; }
+      :focus-visible { outline: 2px solid #1A2A45; outline-offset: 2px; }
       /* On dark surfaces the ring goes light blue (8.2:1), with a thin dark
          gap so it still reads around a light button. */
       .ds-dark :focus-visible, .ds-onnavy:focus-visible, .ds-onnavy :focus-visible { outline: 3px solid #8DB4DC; outline-offset: 2px; box-shadow: 0 0 0 1px #0F1826; }
@@ -50,15 +50,15 @@
          to the thumb (--fill is set inline), and a 28px thumb that's easy
          to find with a thumb. */
       input.ds-range { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
-      input.ds-range::-webkit-slider-runnable-track { height: 6px; background: linear-gradient(to right, #2B5A87 var(--fill, 0%), #8A8371 var(--fill, 0%)); }
+      input.ds-range::-webkit-slider-runnable-track { height: 6px; background: linear-gradient(to right, #1A2A45 var(--fill, 0%), #8A8371 var(--fill, 0%)); }
       input.ds-range::-moz-range-track { height: 6px; background: #8A8371; }
-      input.ds-range::-moz-range-progress { height: 6px; background: #2B5A87; }
+      input.ds-range::-moz-range-progress { height: 6px; background: #1A2A45; }
       input.ds-range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: #FFFFFF; border: 2px solid #16233B; box-shadow: 0 1px 3px rgba(22,35,59,0.25); }
       input.ds-range::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; border: 2px solid #16233B; }
       /* Untouched: dashed and mid-grey (5.5:1), so "not set" isn't a pale ghost. */
       input.ds-range.ds-unset::-webkit-slider-thumb { border: 2.5px dashed #5A6478; }
       input.ds-range.ds-unset::-moz-range-thumb { border: 2.5px dashed #5A6478; }
-      input.ds-range:focus-visible { outline: 2px solid #2B5A87; outline-offset: 2px; }
+      input.ds-range:focus-visible { outline: 2px solid #1A2A45; outline-offset: 2px; }
       input.ds-range.ds-dark:focus-visible { outline: 3px solid #8DB4DC; }
       /* Dealer mode (dark): lighter fill and track so they read at night. */
       input.ds-range.ds-dark::-webkit-slider-runnable-track { background: linear-gradient(to right, #8DB4DC var(--fill, 0%), #6B7A92 var(--fill, 0%)); }

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { C, mono, heading, fmt, stripes } from "../theme.js";
+import { C, mono, heading, fmt, stripes, sans } from "../theme.js";
 import { matchScore, profileFor, segmentMedian, valueLabel, toGarageItem } from "../data/shopping.js";
 import { Kicker, PrimaryBtn, GhostBtn, useDesktop, Slider } from "./ui.jsx";
 import { CarStats } from "./CarStats.jsx";
@@ -35,13 +35,13 @@ function AddVehicle({ onAdd, onCancel }) {
   const ready = /^(19|20)\d{2}$/.test(v.year || "") && v.make && v.model && Number(v.price) > 0;
 
   return (
-    <div style={{ border: `1px solid ${C.accent}`, background: C.card, padding: 14, marginBottom: 12 }}>
+    <div style={{ borderRadius: 14, border: `1px solid ${C.accent}`, background: C.card, padding: 14, marginBottom: 12 }}>
       <Kicker color={C.accentText} style={{ letterSpacing: "0.08em", marginBottom: 10 }}>ADD A CAR BY HAND</Kicker>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
         <div>
           <label htmlFor="add-year" style={{ display: "block", fontFamily: mono, fontSize: 12, letterSpacing: "0.1em", color: C.inkSoft, marginBottom: 4, textTransform: "uppercase" }}>Year</label>
           <select id="add-year" value={v.year || ""} onChange={(e) => setV({ ...v, year: e.target.value })}
-            style={{ width: "100%", boxSizing: "border-box", minHeight: 44, padding: "8px 10px", border: `1px solid ${C.line}`, background: C.paper, fontFamily: mono, fontSize: 14, fontWeight: 600, color: C.ink }}>
+            style={{ borderRadius: 14, width: "100%", boxSizing: "border-box", minHeight: 44, padding: "8px 10px", border: `1px solid ${C.line}`, background: C.paper, fontFamily: mono, fontSize: 14, fontWeight: 600, color: C.ink }}>
             <option value="">Year</option>
             {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
@@ -53,7 +53,7 @@ function AddVehicle({ onAdd, onCancel }) {
               value={v[f.k] || ""}
               onChange={(e) => setV({ ...v, [f.k]: f.max ? e.target.value.slice(0, f.max) : e.target.value })}
               placeholder={f.ph}
-              style={{ width: "100%", boxSizing: "border-box", minHeight: 44, padding: "8px 10px", border: `1px solid ${C.line}`, background: C.paper, fontFamily: f.mono ? mono : "inherit", fontSize: 14, fontWeight: 600, color: C.ink }}
+              style={{ borderRadius: 14, width: "100%", boxSizing: "border-box", minHeight: 44, padding: "8px 10px", border: `1px solid ${C.line}`, background: C.paper, fontFamily: f.mono ? mono : "inherit", fontSize: 14, fontWeight: 600, color: C.ink }}
             />
           </div>
         ))}
@@ -79,7 +79,7 @@ function AddVehicle({ onAdd, onCancel }) {
 }
 
 const tag = (text, bg, color) => (
-  <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", fontWeight: 700, color, background: bg, padding: "2px 6px", verticalAlign: "middle" }}>{text}</span>
+  <span style={{ fontFamily: sans, fontSize: 12.5, letterSpacing: "0.05em", fontWeight: 700, color, background: bg, padding: "2px 6px", verticalAlign: "middle" }}>{text}</span>
 );
 
 /* A car the buyer already owns: no price or match, just what it costs
@@ -225,7 +225,7 @@ export function Garage({ cars, archetypeKey, archetypeName, onAdd, onRemove, onR
       {onShare && cars.length > 0 && (
         <button
           onClick={onShare}
-          style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, minHeight: 48, padding: "0 14px", marginBottom: 12, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", color: C.ink, fontFamily: "inherit", fontSize: 13.5, fontWeight: 700, textAlign: "left" }}
+          style={{ borderRadius: 14, width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, minHeight: 48, padding: "0 14px", marginBottom: 12, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", color: C.ink, fontFamily: "inherit", fontSize: 13.5, fontWeight: 700, textAlign: "left" }}
         >
           Buying with someone? Share this garage
           <span style={{ fontFamily: mono, fontSize: 12, color: C.accentText, letterSpacing: "0.08em" }}>SHARE</span>
@@ -248,19 +248,19 @@ export function Garage({ cars, archetypeKey, archetypeName, onAdd, onRemove, onR
           const val = valueLabel(g.price, median);
           const tone = val.tone === "good" ? C.green : val.tone === "warn" ? C.amber : C.inkSoft;
           return (
-            <div key={g.id} style={{ border: `1px solid ${C.line}`, background: C.card, padding: 14, position: "relative" }}>
+            <div key={g.id} style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: 14, position: "relative" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
                 <div style={{ flex: 1 }}>
                   {owned.length > 0 && <div style={{ marginBottom: 4 }}>{tag("SHOPPING", C.accentTint, C.accentText)}</div>}
                   <div style={{ fontSize: 15.5, fontWeight: 700 }}>
                     {g.title}
                     {watchingIds.includes(g.id) && (
-                      <span style={{ marginLeft: 8, verticalAlign: "middle", fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color: C.accentText, background: C.accentTint, padding: "2px 6px" }}>WATCHING</span>
+                      <span style={{ borderRadius: 99, marginLeft: 8, verticalAlign: "middle", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: C.accentText, background: C.accentTint, padding: "2px 6px" }}>WATCHING</span>
                     )}
                   </div>
                   <div style={{ fontSize: 12, color: C.inkSoft, marginTop: 2 }}>
                     {g.miles ? `${Math.round(g.miles / 1000)}k mi · ` : ""}
-                    <span style={{ fontFamily: mono, fontSize: 12, border: `1px solid ${C.line}`, padding: "1px 5px" }}>{g.src}</span>
+                    <span style={{ borderRadius: 14, fontFamily: mono, fontSize: 12, border: `1px solid ${C.line}`, padding: "1px 5px" }}>{g.src}</span>
                   </div>
                 </div>
                 <div style={{ textAlign: "right" }}>
@@ -276,7 +276,7 @@ export function Garage({ cars, archetypeKey, archetypeName, onAdd, onRemove, onR
               <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 12.5 }}>
                 <span style={{ color: tone, fontWeight: 700 }}>{val.text}</span>
                 {g.drop && (
-                  <span style={{ fontFamily: mono, fontSize: 12, color: C.green, fontWeight: 700, background: C.greenBg, padding: "2px 6px" }}>{g.drop}</span>
+                  <span style={{ borderRadius: 99, fontFamily: mono, fontSize: 12, color: C.green, fontWeight: 700, background: C.greenBg, padding: "2px 6px" }}>{g.drop}</span>
                 )}
               </div>
               <LeverageLine price={g.price} days={g.days} />
@@ -292,7 +292,7 @@ export function Garage({ cars, archetypeKey, archetypeName, onAdd, onRemove, onR
                   id={`rank-${g.id}`}
                   value={ix + 1}
                   onChange={(e) => onRank(ix, Number(e.target.value) - 1)}
-                  style={{ minHeight: 44, border: `1px solid ${C.line}`, background: C.paper, fontFamily: mono, fontSize: 13, fontWeight: 700, color: C.ink, padding: "0 6px" }}
+                  style={{ borderRadius: 14, minHeight: 44, border: `1px solid ${C.line}`, background: C.paper, fontFamily: mono, fontSize: 13, fontWeight: 700, color: C.ink, padding: "0 6px" }}
                 >
                   {cars.map((_, i) => (
                     <option key={i} value={i + 1}>{i + 1}</option>

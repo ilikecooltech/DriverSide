@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { C, mono, heading, highlight } from "../theme.js";
+import { C, mono, heading, highlight, sans, fmt } from "../theme.js";
 import { JOURNEY_DOORS, resumeSummary, statsFromShop, planSteps } from "../data/start.js";
 import { SITUATIONS } from "../data/road.js";
 import { RoadIcon } from "./RoadIcons.jsx";
@@ -20,6 +20,9 @@ import { GhostBtn } from "./ui.jsx";
    Guest-first is structural here rather than a button. There is no gate
    to clear; every door goes straight in. The account is one quiet line at
    the bottom, which is the whole of its presence on this screen. */
+
+/* The verb on each plan tile, so it reads as something to tap. */
+const PLAN_CTA = { rate: "Get a rate", budget: "Set it", cars: "Find cars", watch: "Pick one", quote: "Decode it" };
 
 const TRUST = ["NO ACCOUNT NEEDED", "STAYS ON THIS PHONE", "NEVER SOLD TO DEALERS"];
 
@@ -65,7 +68,7 @@ function DoorIcon({ k }) {
   );
 }
 
-export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass = false, onOpenPass, signedIn = false, userName = null, watchingCount = 0, hasDeal = false, dealerSession = null, road = null, onGuide = null, onSituation = null }) {
+export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass = false, onOpenPass, signedIn = false, userName = null, watchingCount = 0, hasDeal = false, dealerSession = null, road = null, onGuide = null, onSituation = null, owned = [] }) {
   const zip = setup?.zip || "77471";
   const [tiles, setTiles] = useState(() => readCachedStats(zip) || []);
   const [signIn, setSignIn] = useState(false);
@@ -73,11 +76,17 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
   const afford = affordability({ budget: setup?.budget, down: setup?.down, apr: setup?.aprSet ? setup?.apr : null, term: setup?.term });
   const plan = planSteps({ setup, cars, watchingCount, hasDeal, affordMax: afford?.maxPrice || null });
   const doneCount = plan.filter((s) => s.done).length;
+  const nextKey = plan.find((s) => !s.done)?.key || null;
   /* The checklist leads the page for everyone: it is the whole purchase
      on one card, and each step opens the screen that finishes it. */
   const showPlan = plan.length > 0;
   /* No road yet: ask the one starting question. */
   const asking = !road && Boolean(onSituation);
+  /* The one big number on this screen: what the car they own is worth.
+     Only shown once there is a real value (market listings or their own
+     offer); never a placeholder. */
+  const mine = (owned || []).find((c) => c?.value?.mid);
+  const owes = mine && typeof mine.loanPayoff === "number" && mine.loanPayoff > 0 ? mine.loanPayoff : null;
 
   useEffect(() => {
     if (tiles.length) return;
@@ -143,7 +152,7 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
           {TRUST.map((t) => (
             <span
               key={t}
-              style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.05em", color: C.green, background: C.greenBg, padding: "3px 8px" }}
+              style={{ borderRadius: 99, fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: C.green, background: C.greenBg, padding: "3px 8px" }}
             >
               {t}
             </span>
@@ -151,6 +160,26 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
         </div>
       </div>
 
+      {mine && (
+        <button
+          onClick={() => onEnter({ tab: "garage" })}
+          style={{ display: "block", width: "calc(100% - 32px)", margin: "14px 16px 0", padding: "16px", borderRadius: 18, border: "none", background: C.card, color: C.ink, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}
+        >
+          <span style={{ display: "block", fontSize: 14, color: C.inkSoft }}>Your {mine.title || "car"} is worth {mine.value.source === "market" ? "about" : ""}</span>
+          <span style={{ display: "inline-block", fontFamily: heading, fontWeight: 700, fontSize: 46, lineHeight: 1.05, marginTop: 2, ...highlight(0.34) }}>{fmt(mine.value.mid)}</span>
+          {owes != null && (
+            <span style={{ display: "block", fontSize: 14, marginTop: 6 }}>
+              {`You owe ${fmt(owes)}. `}
+              <b style={{ color: mine.value.mid - owes >= 0 ? C.green : C.red }}>
+                {mine.value.mid - owes >= 0 ? `${fmt(mine.value.mid - owes)} is yours to keep.` : `${fmt(owes - mine.value.mid)} more than it's worth.`}
+              </b>
+            </span>
+          )}
+          <span style={{ display: "block", fontSize: 13, color: C.inkSoft, marginTop: 6 }}>
+            {mine.value.source === "market" ? `From asking prices of ${mine.value.count || "similar"} similar cars near you` : "From the offer you entered"}
+          </span>
+        </button>
+      )}
       {/* ── the situations, most common first (see SITUATIONS) ── */}
       {asking && (
         <ul aria-label="Your situation" style={{ listStyle: "none", margin: "14px 16px 0", padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
@@ -158,7 +187,7 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
             <li key={s.key}>
               <button
                 onClick={() => onSituation(s.key)}
-                style={{
+                style={{ borderRadius: 14, 
                   width: "100%", display: "flex", alignItems: "center", gap: 12, minHeight: 72, padding: "12px 13px",
                   textAlign: "left", cursor: "pointer", fontFamily: "inherit", color: C.ink,
                   background: i === 0 ? C.greenBg : C.card, border: `1px solid ${i === 0 ? C.green : C.line}`,
@@ -168,7 +197,7 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
                   <RoadIcon name={s.key} size={22} />
                 </span>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  {i === 0 && <span style={{ display: "block", fontFamily: mono, fontSize: 12, letterSpacing: "0.07em", color: C.green }}>MOST BUYERS START HERE</span>}
+                  {i === 0 && <span style={{ display: "block", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: C.green }}>MOST BUYERS START HERE</span>}
                   <b style={{ display: "block", fontFamily: heading, fontWeight: 700, fontSize: 20, lineHeight: 1.15 }}>{s.title}</b>
                   <span style={{ display: "block", fontSize: 13, color: C.inkSoft, lineHeight: 1.4, marginTop: 2 }}>{s.line}</span>
                 </span>
@@ -181,9 +210,9 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
 
       {/* ── on the Road: the way back to it ── */}
       {road && onGuide && (
-        <div style={{ margin: "14px 16px 0", border: `1px solid ${C.line}`, background: C.card, padding: "11px 13px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+        <div style={{ borderRadius: 14, margin: "14px 16px 0", border: `1px solid ${C.line}`, background: C.card, padding: "11px 13px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
           <span style={{ flex: "1 1 180px", minWidth: 0 }}>
-            <span style={{ display: "block", fontFamily: mono, fontSize: 12, letterSpacing: "0.07em", color: C.green }}>
+            <span style={{ display: "block", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: C.green }}>
               {`YOUR ROAD \u00B7 ${String(road.moment || "").toUpperCase()}`}
             </span>
             <span style={{ display: "block", fontSize: 13, color: C.inkSoft, marginTop: 2, lineHeight: 1.45 }}>
@@ -192,7 +221,7 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
           </span>
           <button
             onClick={onGuide}
-            style={{ minHeight: 44, padding: "0 14px", border: "none", background: C.green, color: "#fff", fontFamily: heading, fontWeight: 700, fontSize: 15, letterSpacing: "0.04em", cursor: "pointer" }}
+            style={{ borderRadius: 12, minHeight: 44, padding: "0 14px", border: "none", background: C.green, color: "#fff", fontFamily: heading, fontWeight: 700, fontSize: 15, letterSpacing: "0.04em", cursor: "pointer" }}
           >
             BACK TO YOUR ROAD <span aria-hidden="true">→</span>
           </button>
@@ -201,7 +230,7 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
 
       {/* ── signed in: a greeting, and the plan built from what's on the device ── */}
       {signedIn && (
-        <div style={{ margin: "14px 16px 0", background: C.greenBg, padding: "12px 13px" }}>
+        <div style={{ borderRadius: 14, margin: "14px 16px 0", background: C.greenBg, padding: "12px 13px" }}>
           <div style={{ fontFamily: heading, fontWeight: 700, fontSize: 20 }}>Welcome back{userName ? `, ${userName}` : ""}.</div>
           <div style={{ fontSize: 12.5, color: C.ink, marginTop: 2, lineHeight: 1.5 }}>
             {watchingCount ? `Watching ${watchingCount} price${watchingCount === 1 ? "" : "s"} for drops and the 60-day mark.` : "Watch a price from any car's page and we'll keep an eye on it."}
@@ -209,42 +238,59 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
         </div>
       )}
       {showPlan && (
-        <div style={{ margin: "14px 16px 0", border: `1px solid ${C.line}`, background: C.card, padding: "12px 13px 4px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <h2 style={{ fontFamily: heading, fontWeight: 700, fontSize: 20, margin: 0 }}>Your plan</h2>
-            <span style={{ fontFamily: mono, fontSize: 12, color: C.green }}>{doneCount} OF {plan.length} DONE</span>
+        <section aria-labelledby="ds-plan" style={{ margin: "14px 16px 0" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+            <h2 id="ds-plan" style={{ fontFamily: heading, fontWeight: 700, fontSize: 22, margin: 0 }}>Your plan</h2>
+            <span style={{ fontSize: 13, fontWeight: 600, color: C.green }}>{doneCount} of {plan.length} done</span>
           </div>
-          <div aria-hidden="true" style={{ height: 5, background: C.line, margin: "8px 0 4px" }}>
-            <div style={{ height: 5, width: `${(doneCount / plan.length) * 100}%`, background: C.greenFill }} />
+          <div aria-hidden="true" style={{ height: 6, borderRadius: 6, background: C.line, margin: "8px 0 10px", overflow: "hidden" }}>
+            <div style={{ height: 6, borderRadius: 6, width: `${(doneCount / plan.length) * 100}%`, background: C.greenFill }} />
           </div>
-          {plan.map((s) => (
-            <button
-              key={s.key}
-              onClick={() => onEnter(s.dest)}
-              style={{ width: "100%", display: "flex", alignItems: "center", gap: 11, minHeight: 50, padding: "6px 0", border: "none", borderTop: `1px solid ${C.line}`, background: "none", cursor: "pointer", textAlign: "left", color: C.ink, fontFamily: "inherit" }}
-            >
-              <span aria-hidden="true" style={{ width: 22, height: 22, flexShrink: 0, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800, background: s.done ? C.greenFill : "transparent", color: "#fff", border: `2px solid ${s.done ? C.greenFill : C.dash}`, boxSizing: "border-box" }}>{s.done ? "✓" : ""}</span>
-              <span style={{ flex: 1 }}>
-                <b style={{ display: "block", fontSize: 14 }}>{s.title}<span style={{ position: "absolute", left: -9999 }}>{s.done ? ", done" : ", to do"}</span></b>
-                <span style={{ display: "block", fontSize: 12, color: C.inkSoft }}>{s.line}</span>
-              </span>
-              <span aria-hidden="true" style={{ color: C.accentText, fontWeight: 700 }}>›</span>
-            </button>
-          ))}
-        </div>
+          <p style={{ fontSize: 13, color: C.inkSoft, margin: "0 0 10px" }}>Tap a step to do it. Any order works; we suggest the next one.</p>
+          {/* Bento: each step is a tile, so the whole purchase reads at a
+              glance and a done tile visibly fills in (goal gradient). Every
+              tile carries a verb and an arrow so it reads as a button, not
+              a status; the first open step is filled ink as "next up". */}
+          <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
+            {plan.map((s, i) => {
+              const next = s.key === nextKey;
+              const fg = next ? "#FFFFFF" : C.ink;
+              const soft = next ? "rgba(255,255,255,0.8)" : C.inkSoft;
+              const cta = s.done ? "Review" : PLAN_CTA[s.key] || "Start";
+              return (
+                <li key={s.key} style={{ display: "flex" }}>
+                  <button
+                    onClick={() => onEnter(s.dest)}
+                    style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "stretch", gap: 6, minHeight: 128, padding: "12px 13px", borderRadius: 16, border: next ? `2px solid ${C.ink}` : `1px solid ${s.done ? C.green : C.line}`, background: next ? C.ink : s.done ? C.greenBg : C.card, cursor: "pointer", textAlign: "left", color: fg, fontFamily: "inherit", boxShadow: next ? "0 2px 0 rgba(17,27,46,0.25)" : "0 1px 0 rgba(17,27,46,0.06)" }}
+                  >
+                    <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                      <span aria-hidden="true" style={{ width: 26, height: 26, flexShrink: 0, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800, background: s.done ? C.greenFill : next ? "#FFFFFF" : "transparent", color: s.done ? "#FFFFFF" : C.ink, border: s.done || next ? "none" : `2px solid ${C.dash}`, boxSizing: "border-box" }}>{s.done ? "✓" : i + 1}</span>
+                      {next && <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.04em", borderRadius: 99, padding: "3px 9px", background: C.highlight, color: "#111B2E" }}>NEXT UP</span>}
+                    </span>
+                    <b style={{ display: "block", fontSize: 15, lineHeight: 1.25 }}>{s.title}<span className="ds-sr">{s.done ? ", done" : next ? ", next step" : ", to do"}</span></b>
+                    <span style={{ display: "block", fontSize: 13, color: soft, lineHeight: 1.35, flex: 1 }}>{s.line}</span>
+                    <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 14, fontWeight: 700, color: next ? "#FFFFFF" : s.done ? C.green : C.ink }}>
+                      {cta} <span aria-hidden="true">→</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
       )}
 
       {/* ── returning buyer: only what's actually on the device ── */}
       {resume && (
-        <div style={{ margin: "14px 16px 0", border: `1px solid ${C.green}`, background: C.greenBg, padding: "12px 13px" }}>
-          <div style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.07em", color: C.green }}>
+        <div style={{ borderRadius: 14, margin: "14px 16px 0", border: `1px solid ${C.green}`, background: C.greenBg, padding: "12px 13px" }}>
+          <div style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: C.green }}>
             WELCOME BACK — PICK UP WHERE YOU LEFT OFF
           </div>
           <div style={{ fontFamily: heading, fontWeight: 600, fontSize: 17, marginTop: 3 }}>{resume.title}</div>
           <p style={{ fontSize: 12.5, color: C.inkSoft, marginTop: 3, marginBottom: 0, lineHeight: 1.5 }}>{resume.line}</p>
           <button
             onClick={() => onEnter(resume.dest)}
-            style={{ marginTop: 9, background: C.green, color: "#fff", border: "none", fontFamily: heading, fontWeight: 600, fontSize: 13.5, padding: "9px 14px", minHeight: 44, cursor: "pointer" }}
+            style={{ borderRadius: 12, marginTop: 9, background: C.green, color: "#fff", border: "none", fontFamily: heading, fontWeight: 600, fontSize: 13.5, padding: "9px 14px", minHeight: 44, cursor: "pointer" }}
           >
             {resume.cta}
           </button>
@@ -252,7 +298,7 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
       )}
 
       {/* ── the doors, as tiles: two across on a phone, three on a wide
-          screen. The dealer tile is dark and first: someone at a desk
+          screen. Just looking leads; the dealer tile beside it stays dark: someone at a desk
           right now has the least time and the most to lose. ── */}
       <div style={{ padding: "16px 16px 8px" }}>
         <h2 style={{ fontFamily: heading, fontWeight: 700, fontSize: 21, margin: "0 0 10px" }}>{asking ? "Already in the middle of it?" : showPlan ? "Jump to" : "Start wherever you are"}</h2>
@@ -266,7 +312,7 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
             <button
               key={d.key}
               onClick={() => onEnter(d.dest)}
-              style={{
+              style={{ borderRadius: 14, 
                 minHeight: 132, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 8,
                 padding: 14, textAlign: "left", cursor: "pointer", fontFamily: "inherit",
                 background: d.urgent ? C.ink : C.card, color: d.urgent ? "#F3F6F9" : C.ink,
@@ -282,7 +328,7 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
                 <b style={{ fontFamily: heading, fontWeight: 600, fontSize: 19, lineHeight: 1.12 }}>{d.title}</b>
                 <span style={{ fontSize: 13, lineHeight: 1.4, color: d.urgent ? "#B9C6D6" : C.inkSoft }}>{d.blurb}</span>
               </span>
-              <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.06em", fontWeight: 700, color: d.urgent ? C.onNavySuccess : C.accentText }}>{d.cta}</span>
+              <span style={{ fontFamily: sans, fontSize: 12.5, letterSpacing: "0.05em", fontWeight: 700, color: d.urgent ? C.onNavySuccess : C.accentText }}>{d.cta}</span>
             </button>
             );
           })}
@@ -300,7 +346,7 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
       {tiles.length > 0 && (
         <div style={{ display: "grid", gridTemplateColumns: `repeat(${tiles.length}, 1fr)`, gap: 8, padding: "8px 16px 16px" }}>
           {tiles.map((s) => (
-            <div key={s.key} style={{ border: `1px solid ${C.line}`, background: C.card, padding: "10px 11px" }}>
+            <div key={s.key} style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: "10px 11px" }}>
               <div style={{ fontFamily: heading, fontWeight: 700, fontSize: 18 }}>{s.value}</div>
               <div style={{ fontFamily: mono, fontSize: 8.5, letterSpacing: "0.04em", color: C.inkSoft, marginTop: 2, lineHeight: 1.4 }}>
                 {s.label}

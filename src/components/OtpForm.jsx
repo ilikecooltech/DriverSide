@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { C, mono } from "../theme.js";
+import { C, mono, sans } from "../theme.js";
 import { sendOtp, verifyOtp, getSession, signInCopy, friendlySendError } from "../lib/supabase.js";
 import { PrimaryBtn, GhostBtn, FieldError } from "./ui.jsx";
 
@@ -107,7 +107,7 @@ export function OtpForm({ onDone, sendLabel = "SEND MY CODE", autoFocus = false 
     const who = u.name || (u.phone ? prettyDest("phone", u.phone) : u.email) || "your account";
     return (
       <div role="status" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <div style={{ background: C.greenBg, color: C.green, padding: "12px 14px", fontSize: 14, fontWeight: 700, lineHeight: 1.45 }}>
+        <div style={{ borderRadius: 14, background: C.greenBg, color: C.green, padding: "12px 14px", fontSize: 14, fontWeight: 700, lineHeight: 1.45 }}>
           You're already signed in as {who}.
         </div>
         <PrimaryBtn onClick={() => onDone(existing)} height={50}>GO TO MY HOME</PrimaryBtn>
@@ -118,7 +118,7 @@ export function OtpForm({ onDone, sendLabel = "SEND MY CODE", autoFocus = false 
   if (step === "identifier")
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <label htmlFor="ds-identifier" style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color: C.inkSoft }}>
+        <label htmlFor="ds-identifier" style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: C.inkSoft }}>
           {copy.label}
         </label>
         <input
@@ -166,7 +166,7 @@ export function OtpForm({ onDone, sendLabel = "SEND MY CODE", autoFocus = false 
       />
       {errorBox}
       {note && (
-        <div style={{ background: C.greenBg, color: C.green, padding: "10px 12px", fontSize: 12.5, fontWeight: 600 }}>{note}</div>
+        <div style={{ borderRadius: 14, background: C.greenBg, color: C.green, padding: "10px 12px", fontSize: 12.5, fontWeight: 600 }}>{note}</div>
       )}
       <PrimaryBtn onClick={verify} height={50}>
         {busy === "verify" ? "CHECKING…" : "VERIFY & SIGN IN"}

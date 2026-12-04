@@ -6,10 +6,10 @@ import { JOURNEY_DOORS, resumeSummary, statsFromShop } from "../../src/data/star
    the screen is one we can actually source. Both are pinned here. */
 
 describe("the six doors", () => {
-  it("offers exactly the six journeys, dealer first", () => {
+  it("offers exactly the six journeys: just looking, then the dealer beside it", () => {
     expect(JOURNEY_DOORS).toHaveLength(6);
-    expect(JOURNEY_DOORS[0].key).toBe("dealer");
-    expect(JOURNEY_DOORS[0].urgent).toBe(true);
+    expect(JOURNEY_DOORS.slice(0, 2).map((d) => d.key)).toEqual(["shop", "dealer"]);
+    expect(JOURNEY_DOORS[1].urgent).toBe(true);
   });
 
   it("marks only the dealer door urgent", () => {

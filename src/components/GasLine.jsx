@@ -9,7 +9,7 @@ export function GasLine({ gas, loc, zip, style }) {
   const canAsk = loc && !on && loc.status !== "unsupported" && loc.status !== "denied";
   const where = gas ? (gas.by === "gps" ? "near you" : `for ZIP ${gas.zip || zip}`) : "";
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", border: `1px solid ${C.line}`, background: C.card, padding: "8px 12px", ...style }}>
+    <div style={{ borderRadius: 14, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", border: `1px solid ${C.line}`, background: C.card, padding: "8px 12px", ...style }}>
       <div style={{ flex: "1 1 180px", minWidth: 0 }}>
         <div style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.1em", color: C.inkSoft }}>GAS {where.toUpperCase()}</div>
         <div style={{ fontSize: 14, fontWeight: 700 }}>
@@ -20,7 +20,7 @@ export function GasLine({ gas, loc, zip, style }) {
       </div>
       {canAsk && (
         <button onClick={loc.locate} disabled={loc.status === "asking"}
-          style={{ minHeight: 44, padding: "0 12px", border: `1px solid ${C.accent}`, background: "none", color: C.accentText, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+          style={{ borderRadius: 14, minHeight: 44, padding: "0 12px", border: `1px solid ${C.accent}`, background: "none", color: C.accentText, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
           {loc.status === "asking" ? "Locating…" : "Use my location"}
         </button>
       )}

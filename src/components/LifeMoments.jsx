@@ -25,8 +25,8 @@ const SITUATION_COPY = {
 function OwnedFirst({ owned = [], gas, zip, onAddOwned, onOwnedValue, onOwnedLoan, onUseAsTrade, tradeCar = "" }) {
   const [adding, setAdding] = useState(false);
   return (
-    <section aria-labelledby="own-first" style={{ border: `1px solid ${C.ink}`, background: C.card, padding: "13px 13px 6px", margin: "0 0 18px" }}>
-      <p style={{ margin: 0, fontFamily: mono, fontSize: 12, letterSpacing: "0.07em", color: C.green }}>STEP 1 · FREE · NO ACCOUNT</p>
+    <section aria-labelledby="own-first" style={{ borderRadius: 14, border: `1px solid ${C.ink}`, background: C.card, padding: "13px 13px 6px", margin: "0 0 18px" }}>
+      <p style={{ margin: 0, fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: C.green }}>STEP 1 · FREE · NO ACCOUNT</p>
       <h2 id="own-first" style={{ fontFamily: heading, fontWeight: 700, fontSize: 21, margin: "3px 0 4px" }}>I already own a car</h2>
       {owned.length > 0 ? (
         owned.map((car) => (
@@ -47,7 +47,7 @@ function OwnedFirst({ owned = [], gas, zip, onAddOwned, onOwnedValue, onOwnedLoa
           </p>
           <button
             onClick={() => setAdding(true)}
-            style={{ width: "100%", minHeight: 48, margin: "0 0 8px", border: "none", background: C.green, color: "#fff", fontFamily: heading, fontWeight: 700, fontSize: 16, letterSpacing: "0.03em", cursor: "pointer" }}
+            style={{ borderRadius: 12, width: "100%", minHeight: 48, margin: "0 0 8px", border: "none", background: C.green, color: "#fff", fontFamily: heading, fontWeight: 700, fontSize: 16, letterSpacing: "0.03em", cursor: "pointer" }}
           >
             ADD MY CAR, SEE WHAT IT&apos;S WORTH <span aria-hidden="true">→</span>
           </button>
@@ -92,7 +92,7 @@ export function LifeMoments({ current = null, situation = null, onSituation = nu
                   flex: 1, minHeight: 124, textAlign: "left", cursor: "pointer", fontFamily: sans, color: C.ink,
                   display: "flex", flexDirection: "column", gap: 5, padding: "13px 12px",
                   background: sel ? C.greenBg : C.card,
-                  border: sel ? `2px solid ${C.ink}` : `1px solid ${C.line}`,
+                  borderRadius: 16, border: sel ? `2px solid ${C.ink}` : `1px solid ${C.line}`,
                 }}
               >
                 <span style={{ color: sel ? C.green : C.accent, height: 22, display: "flex", alignItems: "center" }}>

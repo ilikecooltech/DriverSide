@@ -1,5 +1,5 @@
 import React from "react";
-import { C, mono, heading, fmt } from "../theme.js";
+import { C, mono, heading, fmt, sans } from "../theme.js";
 import { dealStrip } from "../data/dealer.js";
 
 /* "Your deal": a navy strip under the top bar while a dealer session is
@@ -21,7 +21,7 @@ export function DealStrip({ session, onOpen }) {
     >
       <span className="ds-pulse" aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: "#F08C7E", flexShrink: 0 }} />
       <span style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1 }}>
-        <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.06em", color: "#A9B4C4" }}>YOUR DEAL</span>
+        <span style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: "#A9B4C4" }}>YOUR DEAL</span>
         <span style={{ fontSize: 13, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.title}</span>
       </span>
       {s.latest ? (
