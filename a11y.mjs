@@ -91,6 +91,25 @@ await btn(/Change what's changing/).click(); await scan("life moments, from the 
 await btn(/First car/).click(); await scan("the road, first car");
 if (!(await p.textContent("body")).includes("Starting from First Ride")) fail("road: a new moment should re-seed the goal");
 
+/* Your car vs. what you're shopping: the owned car with a value, then
+   the side-by-side table. */
+await p.route("**/api/market?**", (r) => r.fulfill({ json: { source: "live", median: 11500, low: 9800, high: 13900, count: 18, comps: [] } }));
+const ownedStats = { at: 1, epaId: "36700", mpgComb: 28, powertrain: "Gas", sizeClass: "Midsize Cars", seats: 5, safety: { overall: 5, recalls: 3, complaints: 410 }, upkeep: { perYear: 580, known: true, age: 10 } };
+await p.evaluate((ownedStats) => localStorage.setItem("driverside.v1", JSON.stringify({
+  lifeMoment: { key: "family" }, archetypeKey: "hauler", setup: { zip: "77471" },
+  owned: [{ id: "own-camry", owned: true, title: "2016 Toyota Camry SE", year: 2016, make: "Toyota", model: "Camry", miles: 98000, stats: ownedStats }],
+  cars: [{ id: "c1", title: "2024 Toyota RAV4 Hybrid XLE", year: 2024, make: "Toyota", model: "RAV4 Hybrid", price: 33500, miles: 12000, bodyType: "SUV", src: "CARGURUS",
+    stats: { ...ownedStats, mpgComb: 39, powertrain: "Hybrid", sizeClass: "Small Sport Utility Vehicle 4WD", safety: { overall: 5, recalls: 1, complaints: 60 } } }],
+})), ownedStats);
+await p.reload(); await p.waitForTimeout(900);
+await btn("Garage", { exact: true }).click();
+await btn(/Estimate what it's worth/).click(); await p.waitForTimeout(400);
+await scan("garage, car you own", { expectHeading: false });
+if ((await active()) === "BODY") fail("garage: focus should stay on the estimate button, not drop to the page");
+if (!(await p.textContent("body")).includes("about $11,500")) fail("garage: the owned car should show its market value");
+await btn(/Compare your 2016 Camry/).click(); await scan("compare");
+if (!(await p.textContent("body")).includes("$22,000")) fail("compare: cost to switch should be price minus what yours is worth");
+
 await b.close();
 if (problems.length) { console.error(`\nA11Y FAIL: ${problems.length} problem(s)`); process.exit(1); }
-console.log("\nA11Y PASS: 29 screens, zero axe violations, keyboard checks pass");
+console.log("\nA11Y PASS: 31 screens, zero axe violations, keyboard checks pass");

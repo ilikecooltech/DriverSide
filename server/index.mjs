@@ -10,100 +10,22 @@ import { answerQuestion, askStatus } from "./ask.mjs";
 import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { SNAPSHOT } from "./snapshot.mjs";
 import { toListing } from "./listing.mjs";
 import passHandler from "../api/pass.js";
 import demoLoginHandler from "../api/demo-login.js";
 import gasHandler from "../api/gas.js";
 import vehicleStatsHandler from "../api/vehicle-stats.js";
+import marketHandler from "../api/market.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = process.env.PORT || 8787;
 const KEY = process.env.MARKETCHECK_API_KEY;
 
-const median = (xs) => {
-  const s = [...xs].sort((a, b) => a - b);
-  const m = Math.floor(s.length / 2);
-  return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
-};
 
-app.get("/api/market", async (req, res) => {
-  const {
-    zip = "77471",
-    radius = "100",
-    year = "2023",
-    make = "Honda",
-    model = "CR-V",
-    trim = "EX-L",
-  } = req.query;
-
-  if (!KEY) {
-    // No key configured. Serve the real snapshot pull, but only for the
-    // vehicle it was pulled for; other vehicles honestly report no data.
-    const isSnapshotVehicle =
-      String(make).toLowerCase() === "honda" && String(model).toLowerCase() === "cr-v";
-    if (!isSnapshotVehicle) return res.json({ source: "none", note: "No cached data for this vehicle. Set MARKETCHECK_API_KEY for live comps." });
-    return res.json({ ...SNAPSHOT, note: "Set MARKETCHECK_API_KEY for live data" });
-  }
-
-  try {
-    const query = (withTrim) => {
-      const p = new URLSearchParams({
-        api_key: KEY,
-        car_type: "used",
-        year: String(year),
-        make: String(make),
-        model: String(model),
-        zip: String(zip),
-        radius: String(radius),
-        rows: "24",
-        sort_by: "price",
-        sort_order: "asc",
-      });
-      if (withTrim && trim) p.set("trim", String(trim));
-      return fetch(`https://mc-api.marketcheck.com/v2/search/car/active?${p}`);
-    };
-    // Exact trim first; MarketCheck trim strings over-narrow (a real "EX-L"
-    // may be listed as "EX-L w/Navi"), so zero results widens to all trims.
-    let trimWidened = false;
-    let r = await query(true);
-    if (!r.ok) throw new Error(`MarketCheck ${r.status}: ${await r.text()}`);
-    let data = await r.json();
-    let listings = (data.listings || []).filter((l) => l.price > 0);
-    if (!listings.length && trim) {
-      r = await query(false);
-      if (!r.ok) throw new Error(`MarketCheck ${r.status}: ${await r.text()}`);
-      data = await r.json();
-      listings = (data.listings || []).filter((l) => l.price > 0);
-      trimWidened = true;
-    }
-    if (!listings.length) {
-      return res.json({ source: "none", note: "No live listings matched this vehicle" });
-    }
-    const prices = listings.map((l) => l.price);
-    res.json({
-      source: "live",
-      trimWidened,
-      zip,
-      radius: Number(radius),
-      count: data.num_found ?? listings.length,
-      median: median(prices),
-      low: Math.min(...prices),
-      high: Math.max(...prices),
-      comps: listings.slice(0, 6).map((l) => ({
-        name: `${l.build?.year ?? year} ${l.build?.model ?? model} ${l.build?.trim ?? trim}${l.is_certified ? " (CPO)" : ""}`,
-        price: l.price,
-        miles: l.miles ?? 0,
-        days: l.dom_active ?? l.dom ?? 0,
-        source: l.source ?? l.dealer?.website ?? "dealer",
-      })),
-    });
-  } catch (err) {
-    console.error("MarketCheck request failed:", err.message);
-    res.json({ ...SNAPSHOT, note: "Live request failed — showing snapshot" });
-  }
-});
+/* Market comps — mounted from the serverless handler so the two can't
+   drift (it also takes ?miles= when valuing a car the buyer owns). */
+app.get("/api/market", (req, res) => marketHandler(req, res));
 
 /* Deal Pass money endpoint. Mounted straight from the serverless handler
    rather than reimplemented, so local and production cannot drift on the

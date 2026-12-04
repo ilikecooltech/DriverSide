@@ -161,3 +161,37 @@ describe("with an API key (live mode)", () => {
     expect(b.comps[0].name).toContain("(CPO)");
   });
 });
+
+describe("valuing a car the buyer owns (?miles=)", () => {
+  beforeEach(() => { process.env.MARKETCHECK_API_KEY = "test-key-not-real"; });
+
+  it("asks only for listings within 20k miles of theirs", async () => {
+    fetch.mockResolvedValueOnce(ok([listing(14000, { miles: 90000 })]));
+    const b = await call({ ...CRV, miles: "98000" });
+    expect(fetch.mock.calls[0][0]).toContain("miles_range=78000-118000");
+    expect(b.milesWidened).toBe(false);
+  });
+
+  it("never asks for negative miles", async () => {
+    fetch.mockResolvedValueOnce(ok([listing(30000)]));
+    await call({ ...CRV, miles: "5000" });
+    expect(fetch.mock.calls[0][0]).toContain("miles_range=0-25000");
+  });
+
+  it("widens trim first, then mileage, and says so", async () => {
+    fetch.mockResolvedValueOnce(ok([])).mockResolvedValueOnce(ok([])).mockResolvedValueOnce(ok([listing(12000)]));
+    const b = await call({ ...CRV, miles: "98000" });
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(fetch.mock.calls[1][0]).toContain("miles_range=");
+    expect(fetch.mock.calls[1][0]).not.toContain("trim=");
+    expect(fetch.mock.calls[2][0]).not.toContain("miles_range=");
+    expect(b).toMatchObject({ source: "live", milesWidened: true, trimWidened: true, median: 12000 });
+  });
+
+  it("leaves shopping lookups exactly as they were without ?miles", async () => {
+    fetch.mockResolvedValueOnce(ok([listing(30000)]));
+    const b = await call(CRV);
+    expect(fetch.mock.calls[0][0]).not.toContain("miles_range");
+    expect(b.milesWidened).toBeUndefined();
+  });
+});

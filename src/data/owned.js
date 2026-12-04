@@ -33,6 +33,8 @@ export function pickStats(s) {
     sizeClass: s.sizeClass ?? null, drive: s.drive ?? null, engine: s.engine ?? null,
     seats: s.seats ?? null, body: s.body ?? null,
     safety: s.safety ?? null, upkeep: s.upkeep ?? null, epaId: s.epaId ?? null,
+    epaFuelCostYear: s.epaFuelCostYear ?? null, passengerVol: s.passengerVol ?? null,
+    cargoVol: s.cargoVol ?? null, kwhPer100: s.kwhPer100 ?? null,
     at: s.at ?? null,
   };
 }

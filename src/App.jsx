@@ -15,6 +15,7 @@ import { shareOut, garageShareText } from "./lib/share.js";
 import { Onboarding } from "./components/Onboarding.jsx";
 import { Shop } from "./components/Shop.jsx";
 import { Garage } from "./components/Garage.jsx";
+import { fetchValue } from "./components/OwnedValue.jsx";
 import { VehicleDetail } from "./components/VehicleDetail.jsx";
 import { CaptureFlow } from "./components/CaptureFlow.jsx";
 import { ManualEntry } from "./components/ManualEntry.jsx";
@@ -395,9 +396,23 @@ export default function App() {
   };
   const addOwned = (car) => {
     setOwned((prev) => (prev.some((c) => c.id === car.id) ? prev : [...prev, car]));
+    /* Estimate its value right away, so it's ready as the baseline. */
+    if (!car.value) fetchValue(car, setup.zip).then((v) => setOwnedValue(car.id, v)).catch(() => {});
     track("owned_car_added", { vehicle: car.title, has_mpg: Boolean(car.stats?.mpgCity), has_safety: Boolean(car.stats?.safety?.overall) });
   };
   const removeOwned = (id) => setOwned((prev) => prev.filter((c) => c.id !== id));
+  /* What an owned car is worth: from the market, or the buyer's own number. */
+  const setOwnedValue = (id, value) => {
+    setOwned((prev) => prev.map((c) => (c.id === id ? { ...c, value } : c)));
+    if (value?.mid) track("owned_car_valued", { source: value.source, listings: value.count || 0 });
+  };
+  /* "Use as my trade-in": the trade calculators already read setup. */
+  const useAsTrade = (car) => {
+    if (!car?.value?.mid) return;
+    saveSetup({ tradeCar: car.title, tradeValue: car.value.mid });
+    announce(`${car.title} is set as your trade-in at $${car.value.mid.toLocaleString()}.`);
+    track("owned_car_set_as_trade", { source: car.value.source });
+  };
   /* Looked-up stats are saved with the car, owned or shopping. */
   const setCarStats = (id, stats) => {
     const merge = (list) => list.map((c) => (c.id === id ? { ...c, stats: { ...(c.stats || {}), ...stats } } : c));
@@ -990,6 +1005,7 @@ export default function App() {
                   onAdd={addCar} onRemove={removeCar} onRank={rankCar}
                   sharedLink={sharedLink} onSharedLinkUsed={() => setSharedLink(null)} openLinkNonce={linkNonce} onLinkOpened={() => setLinkNonce(0)}
                   owned={owned} onAddOwned={addOwned} onRemoveOwned={removeOwned} onCarStats={setCarStats} gas={gas} loc={loc} zip={setup.zip || "77471"}
+                  onOwnedValue={setOwnedValue} onUseAsTrade={useAsTrade} tradeCar={setup.tradeCar || ""}
                   onShop={() => setTab("shop")}
                   onOpen={openVehicle}
                   watchingIds={watching}
