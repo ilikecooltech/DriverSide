@@ -49,6 +49,15 @@ brand opening (a live dealer session goes straight back in). The brand
 sticker's "avg kept per decoded deal" row stays hidden until
 `KEPT_PER_DEAL` is a real number sourced from decode data.
 
+`tests/unit/compare.test.js` — your car vs. what you're shopping. The
+owned car's value comes only from real listings or the buyer's own number
+(never a made-up trade discount); cost to switch is price minus that
+value; AAA 2026 class averages for insurance and value lost, with value
+lost left blank for cars older than two model years; a running total is
+never shown with a piece missing; each difference is signed and colored
+by which way is better; ties mark no winner; nothing renders `undefined`
+or `NaN`.
+
 `tests/regression/fixed-bugs.test.js` — one test per bug that actually
 shipped, each named for the symptom a user would have seen. Plus two
 invariants from the product docs: harm prevention is never paywalled, and

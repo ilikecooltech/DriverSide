@@ -150,3 +150,12 @@ describe("known problems", () => {
     expect(seen.some((u) => u.includes("model=Camry+LE%2FSE"))).toBe(true);
   });
 });
+
+describe("interior room from EPA", () => {
+  it("prefers hatchback volumes, then 4-door, and leaves SUVs blank", () => {
+    expect(fromEpa({ id: 1, pv4: "102", lv4: "15", hpv: "0", hlv: "0" })).toMatchObject({ passengerVol: 102, cargoVol: 15 });
+    expect(fromEpa({ id: 2, pv4: "95", lv4: "12", hpv: "97", hlv: "25" })).toMatchObject({ passengerVol: 97, cargoVol: 25 });
+    expect(fromEpa({ id: 3, pv4: "0", lv4: "0", hpv: "0", hlv: "0" })).toMatchObject({ passengerVol: null, cargoVol: null });
+    expect(fromEpa({ id: 4, combE: "25" }).kwhPer100).toBe(25);
+  });
+});

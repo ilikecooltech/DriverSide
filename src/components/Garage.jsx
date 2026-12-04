@@ -7,6 +7,8 @@ import { AddOwnedCar } from "./AddOwnedCar.jsx";
 import { AddFromLink } from "./AddFromLink.jsx";
 import { GasLine } from "./GasLine.jsx";
 import { LeverageLine } from "./Leverage.jsx";
+import { OwnedValue } from "./OwnedValue.jsx";
+import { Compare } from "./Compare.jsx";
 
 /* Garage — everything the buyer is considering, from any source, in one
    ranked list. Rank is the buyer's own call (dropdown); match is ours.
@@ -82,7 +84,7 @@ const tag = (text, bg, color) => (
 
 /* A car the buyer already owns: no price or match, just what it costs
    to keep and how it compares. */
-function OwnedCard({ car, gas, onRemove, onStats }) {
+function OwnedCard({ car, gas, onRemove, onStats, zip, onValue, onLoan, onUseAsTrade, isTrade }) {
   return (
     <div style={{ border: `1.5px solid ${C.ink}`, background: C.card, padding: 14 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
@@ -93,13 +95,33 @@ function OwnedCard({ car, gas, onRemove, onStats }) {
         </div>
         <button onClick={() => onRemove(car.id)} style={{ minHeight: 44, minWidth: 44, fontSize: 12, fontWeight: 700, color: C.red, background: "none", border: "none", cursor: "pointer", padding: "6px 2px" }}>Remove</button>
       </div>
+      {onValue && <OwnedValue car={car} zip={zip} onValue={onValue} onLoan={onLoan} onUseAsTrade={onUseAsTrade} isTrade={isTrade} />}
       <CarStats car={car} gas={gas} onStats={onStats} />
     </div>
   );
 }
 
+/* The way into the side-by-side. With a car you own it reads as "yours
+   vs. these"; without one, two shopping cars against each other. */
+function CompareCta({ owned, cars, onClick }) {
+  const base = owned[0];
+  const title = base
+    ? `Compare your ${[base.year, base.model].filter(Boolean).join(" ")} with ${cars.length === 1 ? "this car" : `these ${cars.length}`}`
+    : `Compare these ${cars.length} side by side`;
+  return (
+    <button onClick={onClick}
+      style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, minHeight: 52, padding: "8px 14px", marginBottom: 12, border: `1.5px solid ${C.ink}`, background: C.highlight, cursor: "pointer", color: C.ink, fontFamily: "inherit", textAlign: "left" }}>
+      <span>
+        <span style={{ display: "block", fontSize: 14, fontWeight: 700 }}>{title}</span>
+        <span style={{ display: "block", fontSize: 12, color: C.inkSoft }}>Cost to switch, gas, repairs, insurance, safety, size</span>
+      </span>
+      <span aria-hidden="true" style={{ fontFamily: mono, fontSize: 12, fontWeight: 800, letterSpacing: "0.08em" }}>COMPARE →</span>
+    </button>
+  );
+}
+
 export function Garage({ cars, archetypeKey, archetypeName, onAdd, onRemove, onRank, onOpenDecode, onShop, onOpen, watchingIds = [], onShare,
-  owned = [], onAddOwned, onRemoveOwned, onCarStats, gas, loc, zip, sharedLink = null, onSharedLinkUsed, openLinkNonce = 0, onLinkOpened }) {
+  owned = [], onAddOwned, onRemoveOwned, onCarStats, onOwnedValue, onOwnedLoan, onUseAsTrade, tradeCar = "", gas, loc, zip, sharedLink = null, onSharedLinkUsed, openLinkNonce = 0, onLinkOpened }) {
   const [adding, setAdding] = useState(false);
   /* A link shared in from another app (Android share sheet) opens the
      paste box with it already filled in. */
@@ -118,6 +140,7 @@ export function Garage({ cars, archetypeKey, archetypeName, onAdd, onRemove, onR
     />
   );
   const [addingOwned, setAddingOwned] = useState(false);
+  const [comparing, setComparing] = useState(false);
   const desktop = useDesktop();
   const profile = useMemo(() => profileFor(archetypeKey), [archetypeKey]);
   const median = useMemo(() => segmentMedian(cars), [cars]);
@@ -130,6 +153,9 @@ export function Garage({ cars, archetypeKey, archetypeName, onAdd, onRemove, onR
   const ownedForm = addingOwned && onAddOwned && (
     <AddOwnedCar gas={gas} onAdd={(c) => { onAddOwned(c); setAddingOwned(false); }} onCancel={() => setAddingOwned(false)} />
   );
+
+  if (comparing)
+    return <Compare owned={owned} cars={cars} gas={gas} onCarStats={onCarStats} onBack={() => setComparing(false)} onShop={onShop} />;
 
   if (cars.length === 0 && owned.length === 0 && !adding && !addingOwned && !linking)
     return (
@@ -165,13 +191,23 @@ export function Garage({ cars, archetypeKey, archetypeName, onAdd, onRemove, onR
     <div style={{ flex: 1, overflowY: "auto", padding: 16, minHeight: 0 }}>
       <h1 className="ds-sr">Your Garage</h1>
       {loc && <GasLine gas={gas} loc={loc} zip={zip} style={{ marginBottom: 14 }} />}
+      {cars.length > 0 && (owned.length > 0 || cars.length > 1) && (
+        <CompareCta owned={owned} cars={cars} onClick={() => setComparing(true)} />
+      )}
       {(owned.length > 0 || addingOwned) && (
         <section aria-label="Cars you own" style={{ marginBottom: 18 }}>
           <Kicker style={{ letterSpacing: "0.08em", marginBottom: 10 }}>{owned.length ? `CARS YOU OWN · ${owned.length}` : "CARS YOU OWN"}</Kicker>
           {ownedForm}
           <div style={{ display: "grid", gridTemplateColumns: desktop ? "1fr 1fr" : "1fr", gap: 12 }}>
-            {owned.map((c) => <OwnedCard key={c.id} car={c} gas={gas} onRemove={onRemoveOwned} onStats={onCarStats} />)}
+            {owned.map((c) => <OwnedCard key={c.id} car={c} gas={gas} onRemove={onRemoveOwned} onStats={onCarStats}
+              zip={zip} onValue={onOwnedValue} onLoan={onOwnedLoan} onUseAsTrade={onUseAsTrade} isTrade={Boolean(tradeCar) && tradeCar === c.title} />)}
           </div>
+          {cars.length === 0 && owned.length > 0 && !addingOwned && (
+            <div style={{ marginTop: 10, fontSize: 13, lineHeight: 1.5, color: C.inkSoft }}>
+              Save cars you're considering and they'll line up against yours: cost to switch, gas, repairs, insurance, safety and size.{" "}
+              <button onClick={onShop} style={{ minHeight: 44, padding: 0, border: "none", background: "none", color: C.accentText, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Shop for my goal →</button>
+            </div>
+          )}
         </section>
       )}
 
@@ -193,6 +229,14 @@ export function Garage({ cars, archetypeKey, archetypeName, onAdd, onRemove, onR
         >
           Buying with someone? Share this garage
           <span style={{ fontFamily: mono, fontSize: 12, color: C.accentText, letterSpacing: "0.08em" }}>SHARE</span>
+        </button>
+      )}
+
+      {cars.length > 0 && owned.length === 0 && onAddOwned && !addingOwned && (
+        <button onClick={() => setAddingOwned(true)}
+          style={{ width: "100%", textAlign: "left", minHeight: 48, padding: "8px 14px", marginBottom: 12, border: `1px dashed ${C.dash}`, background: C.card, color: C.ink, fontFamily: "inherit", fontSize: 13, lineHeight: 1.45, cursor: "pointer" }}>
+          <b>Driving something now?</b> Add it and we'll estimate what it's worth, then show every car here against it.{" "}
+          <span style={{ color: C.accentText, fontWeight: 700 }}>Add my car →</span>
         </button>
       )}
 
