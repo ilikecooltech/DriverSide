@@ -29,6 +29,9 @@ export function initAnalytics() {
       api_host: import.meta.env.VITE_POSTHOG_HOST || "https://us.i.posthog.com",
       person_profiles: "identified_only",
       capture_pageview: false, // single-page shell; we track screens ourselves
+      /* A shared list rides in the address after "#" (lib/shareLink.js).
+         It must never reach analytics, so every URL loses its hash. */
+      before_send: stripHashes,
       /* Crashes a buyer hits reach us without them filing a report.
          Console errors stay off: too noisy, and some carry user input. */
       capture_exceptions: {
@@ -41,6 +44,16 @@ export function initAnalytics() {
   } catch (err) {
     console.error("PostHog init failed — analytics off:", err?.message || err);
   }
+}
+
+const noHash = (v) => (typeof v === "string" && v.includes("#") ? v.slice(0, v.indexOf("#")) : v);
+export function stripHashes(ev) {
+  if (!ev) return ev;
+  for (const bag of [ev.properties, ev.$set, ev.$set_once]) {
+    if (!bag || typeof bag !== "object") continue;
+    for (const k of Object.keys(bag)) if (/url|referrer|href|pathname/i.test(k)) bag[k] = noHash(bag[k]);
+  }
+  return ev;
 }
 
 export function track(event, props = {}) {

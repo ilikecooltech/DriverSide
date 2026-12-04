@@ -1,6 +1,8 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
+import { SharedView } from "./components/SharedView.jsx";
+import { isShareHash, readShareHash } from "./lib/shareLink.js";
 import { themeCss } from "./theme.js";
 
 // Brand colors as CSS variables (light at :root, dark under .ds-dark).
@@ -50,8 +52,28 @@ class ErrorBoundary extends React.Component {
   }
 }
 
+/* A "Help me pick?" link (#with=...) opens the read-only shared list
+   instead of the app, and never touches this phone's own saved cars.
+   "Start free" from there drops the link and opens the app as usual. */
+function Root() {
+  const [shared, setShared] = React.useState(() => (isShareHash(window.location.hash) ? { snap: readShareHash(window.location.hash) } : null));
+  React.useEffect(() => {
+    const onHash = () => setShared(isShareHash(window.location.hash) ? { snap: readShareHash(window.location.hash) } : null);
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  if (shared)
+    return (
+      <SharedView
+        snap={shared.snap}
+        onStart={() => { window.history.replaceState(null, "", window.location.pathname); setShared(null); }}
+      />
+    );
+  return <App />;
+}
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   <ErrorBoundary>
-    <App />
+    <Root />
   </ErrorBoundary>
 );

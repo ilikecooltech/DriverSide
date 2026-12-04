@@ -173,7 +173,7 @@ function AddDrive({ cars, onAdd, onCancel, canCancel }) {
   );
 }
 
-export function DealerHome({ cars = [], drives = [], onDrives, onStart, onSaveToGarage, onPhoto, onType, starting = false, liveSession = null, onResume }) {
+export function DealerHome({ cars = [], drives = [], onDrives, onStart, onSaveToGarage, onPhoto, onType, starting = false, liveSession = null, onResume, onShare }) {
   const [adding, setAdding] = useState(drives.length === 0);
   const [open, setOpen] = useState(null);
   const [tips, setTips] = useState(false);
@@ -226,6 +226,11 @@ export function DealerHome({ cars = [], drives = [], onDrives, onStart, onSaveTo
               onStart={() => onStart(d)}
               onSave={!d.carId && onSaveToGarage ? () => onSaveToGarage(d) : null} />
           ))}
+          {onShare && (
+            <button onClick={onShare} style={{ ...btnGhost, display: "flex", justifyContent: "space-between", alignItems: "center", textAlign: "left" }}>
+              Not sure? Ask someone to help pick <Chevron />
+            </button>
+          )}
         </section>
       )}
 

@@ -221,13 +221,14 @@ export function Garage({ cars, archetypeKey, archetypeName, onAdd, onRemove, onR
       )}
 
       {/* Buying is rarely a solo decision. The garage goes to a partner or
-          a parent as plain text; they don't need the app to weigh in. */}
+          a parent as one link (see ShareSheet); they don't need the app
+          or an account to weigh in. */}
       {onShare && cars.length > 0 && (
         <button
           onClick={onShare}
           style={{ borderRadius: 14, width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, minHeight: 48, padding: "0 14px", marginBottom: 12, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", color: C.ink, fontFamily: "inherit", fontSize: 13.5, fontWeight: 700, textAlign: "left" }}
         >
-          Buying with someone? Share this garage
+          Buying with someone? Ask them to help pick
           <span style={{ fontFamily: mono, fontSize: 12, color: C.accentText, letterSpacing: "0.08em" }}>SHARE</span>
         </button>
       )}

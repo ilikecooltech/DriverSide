@@ -32,17 +32,17 @@ export function garageShareText(cars) {
 
 /* Returns "shared", "copied", or "failed". A cancelled share sheet counts
    as shared: the buyer made a choice, and we don't nag. */
-export async function shareOut({ title, text }) {
+export async function shareOut({ title, text, url }) {
   try {
     if (typeof navigator !== "undefined" && navigator.share) {
-      await navigator.share({ title, text });
+      await navigator.share(url ? { title, text, url } : { title, text });
       return "shared";
     }
   } catch (e) {
     if (e && e.name === "AbortError") return "shared";
   }
   try {
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(url ? `${text}\n${url}` : text);
     return "copied";
   } catch {
     return "failed";
