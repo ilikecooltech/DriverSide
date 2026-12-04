@@ -21,6 +21,9 @@ import { GhostBtn } from "./ui.jsx";
    to clear; every door goes straight in. The account is one quiet line at
    the bottom, which is the whole of its presence on this screen. */
 
+/* The verb on each plan tile, so it reads as something to tap. */
+const PLAN_CTA = { rate: "Get a rate", budget: "Set it", cars: "Find cars", watch: "Pick one", quote: "Decode it" };
+
 const TRUST = ["NO ACCOUNT NEEDED", "STAYS ON THIS PHONE", "NEVER SOLD TO DEALERS"];
 
 /* The strip wants live inventory numbers, but a MarketCheck call on every
@@ -73,6 +76,7 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
   const afford = affordability({ budget: setup?.budget, down: setup?.down, apr: setup?.aprSet ? setup?.apr : null, term: setup?.term });
   const plan = planSteps({ setup, cars, watchingCount, hasDeal, affordMax: afford?.maxPrice || null });
   const doneCount = plan.filter((s) => s.done).length;
+  const nextKey = plan.find((s) => !s.done)?.key || null;
   /* The checklist leads the page for everyone: it is the whole purchase
      on one card, and each step opens the screen that finishes it. */
   const showPlan = plan.length > 0;
@@ -242,21 +246,37 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
           <div aria-hidden="true" style={{ height: 6, borderRadius: 6, background: C.line, margin: "8px 0 10px", overflow: "hidden" }}>
             <div style={{ height: 6, borderRadius: 6, width: `${(doneCount / plan.length) * 100}%`, background: C.greenFill }} />
           </div>
+          <p style={{ fontSize: 13, color: C.inkSoft, margin: "0 0 10px" }}>Tap a step to do it. Any order works; we suggest the next one.</p>
           {/* Bento: each step is a tile, so the whole purchase reads at a
-              glance and a done tile visibly fills in (goal gradient). */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
-            {plan.map((s) => (
-              <button
-                key={s.key}
-                onClick={() => onEnter(s.dest)}
-                style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6, minHeight: 112, padding: "13px 13px 12px", borderRadius: 16, border: "none", background: s.done ? C.greenBg : C.card, cursor: "pointer", textAlign: "left", color: C.ink, fontFamily: "inherit" }}
-              >
-                <span aria-hidden="true" style={{ width: 24, height: 24, flexShrink: 0, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800, background: s.done ? C.greenFill : "transparent", color: "#fff", border: `2px solid ${s.done ? C.greenFill : C.dash}`, boxSizing: "border-box" }}>{s.done ? "✓" : ""}</span>
-                <b style={{ display: "block", fontSize: 15, lineHeight: 1.25 }}>{s.title}<span style={{ position: "absolute", left: -9999 }}>{s.done ? ", done" : ", to do"}</span></b>
-                <span style={{ display: "block", fontSize: 13, color: C.inkSoft, lineHeight: 1.35 }}>{s.line}</span>
-              </button>
-            ))}
-          </div>
+              glance and a done tile visibly fills in (goal gradient). Every
+              tile carries a verb and an arrow so it reads as a button, not
+              a status; the first open step is filled ink as "next up". */}
+          <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
+            {plan.map((s, i) => {
+              const next = s.key === nextKey;
+              const fg = next ? "#FFFFFF" : C.ink;
+              const soft = next ? "rgba(255,255,255,0.8)" : C.inkSoft;
+              const cta = s.done ? "Review" : PLAN_CTA[s.key] || "Start";
+              return (
+                <li key={s.key} style={{ display: "flex" }}>
+                  <button
+                    onClick={() => onEnter(s.dest)}
+                    style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "stretch", gap: 6, minHeight: 128, padding: "12px 13px", borderRadius: 16, border: next ? `2px solid ${C.ink}` : `1px solid ${s.done ? C.green : C.line}`, background: next ? C.ink : s.done ? C.greenBg : C.card, cursor: "pointer", textAlign: "left", color: fg, fontFamily: "inherit", boxShadow: next ? "0 2px 0 rgba(17,27,46,0.25)" : "0 1px 0 rgba(17,27,46,0.06)" }}
+                  >
+                    <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                      <span aria-hidden="true" style={{ width: 26, height: 26, flexShrink: 0, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800, background: s.done ? C.greenFill : next ? "#FFFFFF" : "transparent", color: s.done ? "#FFFFFF" : C.ink, border: s.done || next ? "none" : `2px solid ${C.dash}`, boxSizing: "border-box" }}>{s.done ? "✓" : i + 1}</span>
+                      {next && <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.04em", borderRadius: 99, padding: "3px 9px", background: C.highlight, color: "#111B2E" }}>NEXT UP</span>}
+                    </span>
+                    <b style={{ display: "block", fontSize: 15, lineHeight: 1.25 }}>{s.title}<span className="ds-sr">{s.done ? ", done" : next ? ", next step" : ", to do"}</span></b>
+                    <span style={{ display: "block", fontSize: 13, color: soft, lineHeight: 1.35, flex: 1 }}>{s.line}</span>
+                    <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 14, fontWeight: 700, color: next ? "#FFFFFF" : s.done ? C.green : C.ink }}>
+                      {cta} <span aria-hidden="true">→</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
         </section>
       )}
 
