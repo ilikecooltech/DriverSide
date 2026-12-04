@@ -90,6 +90,11 @@ export function fromEpa(v) {
     drive: v.drive || null,
     engine: [num(v.cylinders) ? `${v.cylinders} cyl` : null, num(v.displ) ? `${v.displ} L` : null, v.trany || null].filter(Boolean).join(", ") || null,
     epaFuelCostYear: num(v.fuelCost08),
+    /* Interior volume in cubic feet, for cars only: EPA leaves it blank
+       for SUVs, pickups and vans. Hatchback numbers win when listed. */
+    passengerVol: num(v.hpv) || num(v.pv4) || num(v.pv2),
+    cargoVol: num(v.hlv) || num(v.lv4) || num(v.lv2),
+    kwhPer100: num(v.combE),
   };
 }
 

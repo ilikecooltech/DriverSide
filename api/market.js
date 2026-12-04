@@ -15,8 +15,12 @@ const median = (xs) => {
 export default async function handler(req, res) {
   const {
     zip = "77471", radius = "100", year = "2023",
-    make = "Honda", model = "CR-V", trim = "",
+    make = "Honda", model = "CR-V", trim = "", miles = "",
   } = req.query;
+  /* Valuing a car the buyer owns: only listings within 20k miles of
+     theirs, so a 140k-mile car isn't priced off 30k-mile ones. */
+  const m = Number(miles);
+  const milesRange = Number.isFinite(m) && m > 0 ? `${Math.max(0, Math.round(m) - 20000)}-${Math.round(m) + 20000}` : "";
   const KEY = process.env.MARKETCHECK_API_KEY;
 
   if (!KEY) {
@@ -28,7 +32,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const query = (withTrim) => {
+    const query = (withTrim, withMiles = Boolean(milesRange)) => {
       const p = new URLSearchParams({
         api_key: KEY, car_type: "used",
         year: String(year), make: String(make), model: String(model),
@@ -36,6 +40,7 @@ export default async function handler(req, res) {
         rows: "24", sort_by: "price", sort_order: "asc",
       });
       if (withTrim && trim) p.set("trim", String(trim));
+      if (withMiles && milesRange) p.set("miles_range", milesRange);
       return fetch(`https://mc-api.marketcheck.com/v2/search/car/active?${p}`);
     };
 
@@ -51,12 +56,21 @@ export default async function handler(req, res) {
       listings = (data.listings || []).filter((l) => l.price > 0);
       trimWidened = true;
     }
+    let milesWidened = false;
+    if (!listings.length && milesRange) {
+      r = await query(false, false);
+      if (!r.ok) throw new Error(`MarketCheck ${r.status}`);
+      data = await r.json();
+      listings = (data.listings || []).filter((l) => l.price > 0);
+      trimWidened = Boolean(trim);
+      milesWidened = true;
+    }
     if (!listings.length)
       return res.json({ source: "none", note: "No live listings matched this vehicle" });
 
     const prices = listings.map((l) => l.price);
     res.json({
-      source: "live", trimWidened, zip, radius: Number(radius),
+      source: "live", trimWidened, ...(milesRange ? { milesWidened } : {}), zip, radius: Number(radius),
       count: data.num_found ?? listings.length,
       median: median(prices),
       low: Math.min(...prices), high: Math.max(...prices),
