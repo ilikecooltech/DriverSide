@@ -7,9 +7,9 @@ import { loadState, saveState, clearState } from "./lib/storage.js";
 import { initAnalytics, track, identify, resetIdentity } from "./lib/analytics.js";
 import { getSession, signOut, onAuthChange, authConfigured } from "./lib/supabase.js";
 import { loadCloud, saveCloud, mergeStates, makeSaver, claimPasses, hasGuestData, exportMyData, deleteMyAccount, signOutEverywhere } from "./lib/cloud.js";
-import { useDesktop, PrimaryBtn } from "./components/ui.jsx";
+import { useDesktop, useWide, useTablet, PrimaryBtn } from "./components/ui.jsx";
 import { Start } from "./components/Start.jsx";
-import { BottomNav, NAV_HEIGHT, isDealerSessionLive } from "./components/BottomNav.jsx";
+import { BottomNav, SideNav, NAV_HEIGHT, isDealerSessionLive } from "./components/BottomNav.jsx";
 import { Tools } from "./components/Tools.jsx";
 import { ShareSheet } from "./components/ShareSheet.jsx";
 import { Onboarding } from "./components/Onboarding.jsx";
@@ -174,6 +174,8 @@ export default function App() {
   const [gate, setGate] = useState({ context: "scripts", back: "decoder", after: null });
 
   const desktop = useDesktop();
+  const wide = useWide();
+  const tablet = useTablet();
 
   const nav = useNavHistory({
     active: Boolean(auth),
@@ -751,7 +753,7 @@ export default function App() {
 
   if (!auth && front === "brand")
     return (
-      <Shell desktop={desktop} context="">
+      <Shell desktop={desktop} wide={wide} tablet={tablet} context="">
         <BrandOpening
           onStart={() => { markBrandSeen(); setFront("start"); track("brand_cta", { choice: "start" }); }}
           onDealer={() => { markBrandSeen(); track("brand_cta", { choice: "dealer" }); enterFromStart({ tab: "dealer", dealView: "home" }); }}
@@ -761,7 +763,7 @@ export default function App() {
 
   if (!auth && front === "moments")
     return (
-      <Shell desktop={desktop} context="" onHome={goFront}>
+      <Shell desktop={desktop} wide={wide} tablet={tablet} context="" onHome={goFront}>
         <LifeMoments
           current={lifeMoment?.key || null}
           situation={situationKey} onSituation={openSituation}
@@ -780,7 +782,7 @@ export default function App() {
          CTA competing with the quiet line at the bottom, and "START" sat
          alone where Profile goes on every other screen, so it looked like a
          button that did nothing. The page heading already says where you are. */
-      <Shell desktop={desktop} context="" onHome={goFront}>
+      <Shell desktop={desktop} wide={wide} tablet={tablet} context="" onHome={goFront}>
         <Start
           cars={cars}
           owned={owned}
@@ -810,7 +812,7 @@ export default function App() {
 
   if ((tab === "shop" && !onboarded) || editingGoal)
     return (
-      <Shell desktop={desktop} context="YOUR GOAL" onHome={goHome}>
+      <Shell desktop={desktop} wide={wide} tablet={tablet} context="YOUR GOAL" onHome={goHome}>
         <Onboarding
           /* Only cancellable when a goal already exists — otherwise there
              is nothing to fall back to and Shop has nothing to rank. */
@@ -830,7 +832,7 @@ export default function App() {
      already inside and goes back to what they were doing either way. */
   if (signInAsk)
     return (
-      <Shell desktop={desktop} context="SIGN IN" onHome={goHome}>
+      <Shell desktop={desktop} wide={wide} tablet={tablet} context="SIGN IN" onHome={goHome}>
         <SignInPrompt
           capability={signInAsk.capability}
           onSignedIn={(session) => {
@@ -883,6 +885,10 @@ export default function App() {
     <Shell
       dark={dark}
       desktop={desktop}
+      wide={wide}
+      tablet={tablet}
+      /* Research screens use the room; dealer and forms stay readable. */
+      width={!showProfile && ["start", "road", "shop", "garage", "tools"].includes(tab) ? 1180 : 860}
       onHome={goHome}
       /* Back lives in the top bar, where the wordmark sits on tab roots,
          and names where it goes. The Start tab is the way home from there. */
@@ -911,7 +917,7 @@ export default function App() {
             onClick={() => setShowProfile(!showProfile)}
             aria-label="Profile"
             style={{
-              display: "flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 10px",
+              display: "flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 12px", borderRadius: 12,
               border: `1.5px solid ${dark ? D.rule : showProfile ? C.accent : C.ink}`,
               background: dark ? "transparent" : showProfile ? C.accentTint : C.card,
               cursor: "pointer", color: dark ? D.ink : C.ink,
@@ -926,6 +932,7 @@ export default function App() {
       }
       bottomNav={
         <BottomNav
+          tablet={tablet}
           /* The Road and the moment question are the guided side of
              home, so Start stays lit on them. */
           tab={showProfile ? null : ["road", "moments"].includes(tab) ? "start" : tab}
@@ -944,9 +951,29 @@ export default function App() {
           }}
         />
       }
+      sideNav={wide ? (
+        <SideNav
+          /* The Road and the moment question are the guided side of
+             home, so Start stays lit on them. */
+          tab={showProfile ? null : ["road", "moments"].includes(tab) ? "start" : tab}
+          brand={<Wordmark onHome={goHome} dark={dark} />}
+          /* Real state, not decoration: the dot means a decode is open and
+             has not reached an outcome yet. */
+          dealerLive={dealerSessionActive || Boolean(dealerSession)}
+          dark={dark}
+          onGo={(k) => {
+            setVehicle(null);
+            if (k === "tools") setToolsView((v) => ({ ...v, calc: null }));
+            setShowProfile(false);
+            setTab(k);
+            if (k === "dealer") setDealView(dealerSession ? "live" : deal ? dealView : "home");
+            track("nav_tab", { tab: k });
+          }}
+        />
+      ) : null}
       ask={askOn && (
         <>
-          <AskButton dark={dark} desktop={desktop} onOpen={() => { setAskOpen(true); track("ask_opened", { screen: showProfile ? "profile" : tab }); }} />
+          <AskButton dark={dark} desktop={desktop} wide={wide} tablet={tablet} onOpen={() => { setAskOpen(true); track("ask_opened", { screen: showProfile ? "profile" : tab }); }} />
           <AskSheet
             open={askOpen}
             onClose={() => setAskOpen(false)}
@@ -1294,34 +1321,54 @@ function BackButton({ label, onClick, dark = false }) {
   );
 }
 
-function Shell({ masthead, tabs, bottomNav, back, strip, ask, context, children, desktop, onHome, dark = false }) {
+function Shell({ masthead, tabs, bottomNav, sideNav, back, strip, ask, context, children, desktop, wide = false, tablet = desktop, width = 1180, onHome, dark = false }) {
   const bg = dark ? D.bg : C.paper, bar = dark ? D.card : C.card, rule = dark ? D.rule : C.line;
+  /* Laptop: side nav + a content area as wide as the screen needs
+     (`width` per screen). Phone and tablet: one column and the bottom bar. */
+  const nav = wide ? null : bottomNav;
+  const header = (
+    <header style={{ display: "contents" }}>
+      {/* Same height on every screen (the Profile button sets it), so
+          the bar doesn't jump when there's nothing on the right. */}
+      <div style={{ minHeight: 71, boxSizing: "border-box", padding: wide ? "13px 28px" : "13px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, background: bar, borderBottom: `1px solid ${rule}` }}>
+        {back ? <BackButton label={back.label} onClick={back.onClick} dark={dark} /> : wide && sideNav ? <span /> : <Wordmark onHome={onHome} dark={dark} />}
+        {masthead || (
+          <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.06em", color: dark ? D.ink2 : C.inkSoft }}>{context || ""}</span>
+        )}
+      </div>
+      {strip}
+      {tabs}
+    </header>
+  );
+  const main = (
+    <main id="ds-main" tabIndex={-1} style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0 }}>
+      {wide ? <div style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0, width: "100%", maxWidth: width, margin: "0 auto" }}>{children}</div> : children}
+    </main>
+  );
+  if (wide)
+    return (
+      <div className={dark ? "ds-dark" : undefined} style={{ background: bg, height: "100vh", display: "flex", fontFamily: sans, color: dark ? D.ink : C.ink }}>
+        <a className="ds-skip" href="#ds-main">Skip to content</a>
+        {sideNav}
+        <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", minHeight: 0 }}>
+          {header}
+          {main}
+        </div>
+        <div id="ds-announce" role="status" aria-live="polite" className="ds-sr" />
+        {ask}
+      </div>
+    );
   return (
     <div className={dark ? "ds-dark" : undefined} style={{ background: desktop ? (dark ? "#0A111C" : "#EFEEE8") : bg, height: "100vh", display: "flex", justifyContent: "center", fontFamily: sans, color: dark ? D.ink : C.ink }}>
-      <div style={{ width: "100%", maxWidth: desktop ? 760 : 520, background: bg, display: "flex", flexDirection: "column", minHeight: 0, borderLeft: `1px solid ${rule}`, borderRight: `1px solid ${rule}`, boxShadow: desktop ? "0 0 24px rgba(22,35,59,0.06)" : "none", paddingBottom: bottomNav ? `calc(${NAV_HEIGHT + (ask ? 64 : 0)}px + env(safe-area-inset-bottom))` : 0 }}>
+      <div style={{ width: "100%", maxWidth: tablet ? 820 : 520, background: bg, display: "flex", flexDirection: "column", minHeight: 0, borderLeft: `1px solid ${rule}`, borderRight: `1px solid ${rule}`, boxShadow: desktop ? "0 0 24px rgba(22,35,59,0.06)" : "none", paddingBottom: nav ? `calc(${NAV_HEIGHT + (ask ? 64 : 0)}px + env(safe-area-inset-bottom))` : 0 }}>
         <a className="ds-skip" href="#ds-main">Skip to content</a>
-        {/* Card surface + hairline, matching the bottom bar at the other
-            end of the screen. */}
-        <header style={{ display: "contents" }}>
-          {/* Same height on every screen (the Profile button sets it), so
-              the bar doesn't jump when there's nothing on the right. */}
-          <div style={{ minHeight: 71, boxSizing: "border-box", padding: "13px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, background: bar, borderBottom: `1px solid ${rule}` }}>
-            {back ? <BackButton label={back.label} onClick={back.onClick} dark={dark} /> : <Wordmark onHome={onHome} dark={dark} />}
-            {masthead || (
-              <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.06em", color: dark ? D.ink2 : C.inkSoft }}>{context || ""}</span>
-            )}
-          </div>
-          {strip}
-          {tabs}
-        </header>
-        <main id="ds-main" tabIndex={-1} style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0 }}>
-          {children}
-        </main>
+        {header}
+        {main}
         {/* Spoken confirmations (see lib/announce.js). */}
         <div id="ds-announce" role="status" aria-live="polite" className="ds-sr" />
         {/* The nav is fixed, so the column reserves its height rather than
             letting content scroll underneath it. */}
-        {bottomNav}
+        {nav}
         {ask}
       </div>
     </div>

@@ -7,7 +7,7 @@ import { affordability } from "../data/tools.js";
 import { OtpForm } from "./OtpForm.jsx";
 import { signInCopy } from "../lib/supabase.js";
 import { PassAnchor } from "./Paywall.jsx";
-import { GhostBtn } from "./ui.jsx";
+import { GhostBtn, useWide } from "./ui.jsx";
 
 /* Phase 1 — Start.
 
@@ -70,6 +70,7 @@ function DoorIcon({ k }) {
 
 export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass = false, onOpenPass, signedIn = false, userName = null, watchingCount = 0, hasDeal = false, dealerSession = null, road = null, onGuide = null, onSituation = null, owned = [] }) {
   const zip = setup?.zip || "77471";
+  const wide = useWide();
   const [tiles, setTiles] = useState(() => readCachedStats(zip) || []);
   const [signIn, setSignIn] = useState(false);
   const resume = resumeSummary({ cars, archetypeName });
@@ -134,6 +135,27 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
     );
 
 
+  const valueTile = mine && (
+        <button
+          onClick={() => onEnter({ tab: "garage" })}
+          style={{ display: "block", width: wide ? "100%" : "calc(100% - 32px)", margin: wide ? 0 : "14px 16px 0", padding: "16px", borderRadius: 18, border: "none", background: C.card, color: C.ink, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}
+        >
+          <span style={{ display: "block", fontSize: 14, color: C.inkSoft }}>Your {mine.title || "car"} is worth {mine.value.source === "market" ? "about" : ""}</span>
+          <span style={{ display: "inline-block", fontFamily: heading, fontWeight: 700, fontSize: 46, lineHeight: 1.05, marginTop: 2, ...highlight(0.34) }}>{fmt(mine.value.mid)}</span>
+          {owes != null && (
+            <span style={{ display: "block", fontSize: 14, marginTop: 6 }}>
+              {`You owe ${fmt(owes)}. `}
+              <b style={{ color: mine.value.mid - owes >= 0 ? C.green : C.red }}>
+                {mine.value.mid - owes >= 0 ? `${fmt(mine.value.mid - owes)} is yours to keep.` : `${fmt(owes - mine.value.mid)} more than it's worth.`}
+              </b>
+            </span>
+          )}
+          <span style={{ display: "block", fontSize: 13, color: C.inkSoft, marginTop: 6 }}>
+            {mine.value.source === "market" ? `From asking prices of ${mine.value.count || "similar"} similar cars near you` : "From the offer you entered"}
+          </span>
+        </button>
+  );
+
   return (
     <div style={{ flex: 1, overflowY: "auto", minHeight: 0 }}>
       {/* ── hero ──
@@ -160,26 +182,11 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
         </div>
       </div>
 
-      {mine && (
-        <button
-          onClick={() => onEnter({ tab: "garage" })}
-          style={{ display: "block", width: "calc(100% - 32px)", margin: "14px 16px 0", padding: "16px", borderRadius: 18, border: "none", background: C.card, color: C.ink, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}
-        >
-          <span style={{ display: "block", fontSize: 14, color: C.inkSoft }}>Your {mine.title || "car"} is worth {mine.value.source === "market" ? "about" : ""}</span>
-          <span style={{ display: "inline-block", fontFamily: heading, fontWeight: 700, fontSize: 46, lineHeight: 1.05, marginTop: 2, ...highlight(0.34) }}>{fmt(mine.value.mid)}</span>
-          {owes != null && (
-            <span style={{ display: "block", fontSize: 14, marginTop: 6 }}>
-              {`You owe ${fmt(owes)}. `}
-              <b style={{ color: mine.value.mid - owes >= 0 ? C.green : C.red }}>
-                {mine.value.mid - owes >= 0 ? `${fmt(mine.value.mid - owes)} is yours to keep.` : `${fmt(owes - mine.value.mid)} more than it's worth.`}
-              </b>
-            </span>
-          )}
-          <span style={{ display: "block", fontSize: 13, color: C.inkSoft, marginTop: 6 }}>
-            {mine.value.source === "market" ? `From asking prices of ${mine.value.count || "similar"} similar cars near you` : "From the offer you entered"}
-          </span>
-        </button>
-      )}
+      {!wide && valueTile}
+      {/* Laptop: the journey on the left, your car and your money in a
+          rail on the right, so the one big number stays in view. */}
+      <div style={wide ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr) 340px", gap: 20, padding: "0 16px 0 0", alignItems: "start" } : undefined}>
+      <div>
       {/* ── the situations, most common first (see SITUATIONS) ── */}
       {asking && (
         <ul aria-label="Your situation" style={{ listStyle: "none", margin: "14px 16px 0", padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
@@ -333,6 +340,36 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
             );
           })}
         </div>
+      </div>
+
+      </div>
+      {wide && (
+        <aside aria-label="Your car and your money" style={{ position: "sticky", top: 14, marginTop: 14, display: "flex", flexDirection: "column", gap: 12 }}>
+          {valueTile || (
+            <button
+              onClick={() => onEnter({ tab: "garage" })}
+              style={{ display: "block", width: "100%", padding: 16, borderRadius: 18, border: `1px dashed ${C.dash}`, background: C.card, color: C.ink, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}
+            >
+              <b style={{ display: "block", fontFamily: heading, fontSize: 21 }}>What's your car worth?</b>
+              <span style={{ display: "block", fontSize: 14, color: C.inkSoft, marginTop: 4 }}>Add the car you own to see its value from real listings near you.</span>
+              <span style={{ display: "block", fontSize: 14, fontWeight: 700, marginTop: 10 }}>Add my car →</span>
+            </button>
+          )}
+          <div style={{ borderRadius: 18, background: C.card, padding: 16 }}>
+            <h2 style={{ fontSize: 13, fontWeight: 700, letterSpacing: "0.05em", color: C.inkSoft, margin: "0 0 8px" }}>YOUR MONEY</h2>
+            {[
+              ["Rate", setup?.aprSet && setup?.apr ? `${setup.apr}%` : null, C.ink],
+              ["Shop under", afford?.maxPrice ? fmt(afford.maxPrice) : null, C.ink],
+              ["Trade equity", mine ? fmt(Math.abs(mine.value.mid - (owes || 0))) : null, mine && mine.value.mid - (owes || 0) < 0 ? C.red : C.green],
+            ].map(([k, v, color]) => (
+              <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 8, padding: "5px 0", fontSize: 15 }}>
+                <span>{k}</span>
+                <b style={{ color: v ? color : C.inkSoft }}>{v ? (k === "Trade equity" && color === C.red ? `−${v}` : v) : "Not set"}</b>
+              </div>
+            ))}
+          </div>
+        </aside>
+      )}
       </div>
 
       {/* ── the pass, anchored at the front ──

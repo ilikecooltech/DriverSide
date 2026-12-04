@@ -26,7 +26,7 @@ export function useAskOn() {
   return on;
 }
 
-export function AskButton({ onOpen, dark = false, desktop = false }) {
+export function AskButton({ onOpen, dark = false, desktop = false, wide = false, tablet = desktop }) {
   return (
     <button
       id="ds-ask-btn"
@@ -35,8 +35,8 @@ export function AskButton({ onOpen, dark = false, desktop = false }) {
       aria-label="Ask a question about your deal"
       style={{
         position: "fixed", zIndex: 21,
-        bottom: "calc(72px + env(safe-area-inset-bottom))",
-        right: `max(16px, calc(50% - ${desktop ? 380 : 260}px + 16px))`,
+        bottom: wide ? 24 : "calc(72px + env(safe-area-inset-bottom))",
+        right: wide ? 28 : `max(16px, calc(50% - ${tablet ? 410 : 260}px + 16px))`,
         display: "inline-flex", alignItems: "center", gap: 6, height: 48, padding: "0 18px 0 14px",
         border: dark ? `1px solid ${D.rule}` : "none", borderRadius: 24, cursor: "pointer",
         background: dark ? D.link : "#16233B", color: dark ? "#0F1826" : "#FFFFFF",
