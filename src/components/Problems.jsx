@@ -37,7 +37,7 @@ export function ProblemsPanel({ car, onStats }) {
   if (!data)
     return (
       <button onClick={load} disabled={state === "loading"}
-        style={{ marginTop: 10, width: "100%", minHeight: 44, padding: "0 12px", border: `1px solid ${C.line}`, background: C.paper, color: C.ink, fontSize: 13, fontWeight: 700, cursor: "pointer", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        style={{ borderRadius: 14, marginTop: 10, width: "100%", minHeight: 44, padding: "0 12px", border: `1px solid ${C.line}`, background: C.paper, color: C.ink, fontSize: 13, fontWeight: 700, cursor: "pointer", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <span>{state === "loading" ? "Checking NHTSA…" : state === "error" ? "Couldn't reach NHTSA. Try again" : "Known problems and recalls"}</span>
         <span aria-hidden="true" style={{ color: C.accentText }}>›</span>
       </button>

@@ -1,5 +1,5 @@
 import React from "react";
-import { C, mono, heading } from "../theme.js";
+import { C, mono, heading, sans } from "../theme.js";
 import { C_HEX as H } from "../theme.js";
 
 /* Desktop breakpoint hook — the app is mobile-first; ≥900px widens the
@@ -125,7 +125,7 @@ export function VehicleImage({ src, alt, ratio = "16 / 10" }) {
           style={{
             position: "absolute", inset: 0, display: "flex",
             alignItems: "center", justifyContent: "center",
-            fontFamily: mono, fontSize: 12, letterSpacing: "0.08em",
+            fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em",
             color: C.dash,
           }}
         >
@@ -161,18 +161,19 @@ export function Chip({ verdict }) {
     red: { bg: C.redBg, fg: C.red, t: "FLAG" },
   }[verdict];
   return (
-    <span style={{ background: m.bg, color: m.fg, fontFamily: mono, fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", padding: "4px 8px", whiteSpace: "nowrap" }}>
+    <span style={{ borderRadius: 99, background: m.bg, color: m.fg, fontFamily: sans, fontSize: 12.5, fontWeight: 700, letterSpacing: "0.05em", padding: "4px 10px", whiteSpace: "nowrap" }}>
       {m.t}
     </span>
   );
 }
 
-/* Mono uppercase section kicker. */
+/* Uppercase section kicker, in Barlow (was monospace: read as a
+   typewriter receipt and slowed scanning). */
 export function Kicker({ color = C.inkSoft, style, children }) {
   /* 12px floor for every label (was 10px): these carry the numbers that
      matter, and small spaced capitals are the hardest text to read. */
   return (
-    <div style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color, fontWeight: 700, textTransform: "uppercase", ...style }}>
+    <div style={{ fontFamily: sans, fontSize: 12.5, letterSpacing: "0.05em", color, fontWeight: 700, textTransform: "uppercase", ...style }}>
       {children}
     </div>
   );
@@ -213,7 +214,7 @@ export function Corners({ color = "rgba(22,35,59,0.55)" }) {
   );
 }
 
-/* The one solid primary button per screen — steel, Barlow Condensed. */
+/* The one solid primary button per screen: ink, rounded, Barlow Condensed. */
 export function PrimaryBtn({ onClick, children, height = 48, style }) {
   const [hover, setHover] = React.useState(false);
   return (
@@ -221,7 +222,7 @@ export function PrimaryBtn({ onClick, children, height = 48, style }) {
       onClick={onClick}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
-      style={{ minHeight: height, border: "none", background: hover ? C.accentHover : C.accent, color: "#fff", fontFamily: heading, fontWeight: 600, fontSize: 17, letterSpacing: "0.03em", cursor: "pointer", width: "100%", ...style }}
+      style={{ borderRadius: 12, minHeight: height, border: "none", background: hover ? C.accentHover : C.accent, color: "#fff", fontFamily: heading, fontWeight: 600, fontSize: 17, letterSpacing: "0.03em", cursor: "pointer", width: "100%", ...style }}
     >
       {children}
     </button>

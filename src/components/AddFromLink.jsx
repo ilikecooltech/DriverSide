@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { C, mono, fmt } from "../theme.js";
+import { C, mono, fmt, sans } from "../theme.js";
 import { readPaste, extractVin } from "../data/vin.js";
 import { toGarageItem } from "../data/shopping.js";
 import { track } from "../lib/analytics.js";
@@ -11,7 +11,7 @@ import { Kicker, PrimaryBtn, GhostBtn, Slider, FieldError } from "./ui.jsx";
    the car up. Live listing first; a plain decode for private sellers,
    where the buyer slides in the price. Nothing is ever made up. */
 
-const lab = { display: "block", fontFamily: mono, fontSize: 12, letterSpacing: "0.06em", color: C.inkSoft, marginBottom: 4, textTransform: "uppercase" };
+const lab = { display: "block", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: C.inkSoft, marginBottom: 4, textTransform: "uppercase" };
 const field = { width: "100%", boxSizing: "border-box", minHeight: 48, padding: "8px 12px", border: `1.5px solid ${C.line}`, background: C.paper, fontSize: 15, color: C.ink };
 const note = (tone, text) => (
   <div style={{ background: tone === "warn" ? C.amberBg : C.neutralTint, color: tone === "warn" ? C.amberDark : C.ink, padding: "10px 12px", fontSize: 13, fontWeight: 600, lineHeight: 1.45 }}>{text}</div>
@@ -59,7 +59,7 @@ export function AddFromLink({ initial = "", onAdd, onCancel, onByHand }) {
   const srcBadge = state.source && state.source !== "VIN" ? state.source : "FROM A LINK";
 
   return (
-    <div style={{ border: `1px solid ${C.accent}`, background: C.card, padding: 14, marginBottom: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+    <div style={{ borderRadius: 14, border: `1px solid ${C.accent}`, background: C.card, padding: 14, marginBottom: 12, display: "flex", flexDirection: "column", gap: 10 }}>
       <Kicker color={C.accentText} style={{ letterSpacing: "0.08em" }}>ADD A CAR FROM ANY SITE</Kicker>
 
       {["paste", "error", "looking"].includes(state.step) && (
@@ -102,7 +102,7 @@ export function AddFromLink({ initial = "", onAdd, onCancel, onByHand }) {
         return (
           <>
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-              {l.image && <img src={l.image} alt="" style={{ width: 96, height: 72, objectFit: "cover", flexShrink: 0, border: `1px solid ${C.line}` }} />}
+              {l.image && <img src={l.image} alt="" style={{ borderRadius: 14, width: 96, height: 72, objectFit: "cover", flexShrink: 0, border: `1px solid ${C.line}` }} />}
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 15.5, fontWeight: 700 }}>{[l.year, l.make, l.model, l.trim].filter(Boolean).join(" ")}</div>
                 <div style={{ fontSize: 13, color: C.inkSoft, marginTop: 2 }}>{[fmt(l.price), l.miles ? `${Math.round(l.miles / 1000)}k mi` : null, l.dealer].filter(Boolean).join(" · ")}</div>

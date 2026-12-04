@@ -1,5 +1,5 @@
 import React from "react";
-import { C, mono, heading } from "../theme.js";
+import { C, mono, heading, sans } from "../theme.js";
 import { gateCopy } from "../lib/account.js";
 import { Kicker, GhostBtn } from "./ui.jsx";
 import { OtpForm } from "./OtpForm.jsx";
@@ -34,7 +34,7 @@ export function SignInPrompt({ capability, onSignedIn, onClose }) {
       </h1>
       <div style={{ fontSize: 13, color: C.inkSoft, lineHeight: 1.55, marginBottom: 18 }}>{copy.line}</div>
 
-      <div style={{ background: C.greenBg, color: C.green, padding: "10px 12px", fontSize: 12.5, fontWeight: 600, lineHeight: 1.5, marginBottom: 16 }}>
+      <div style={{ borderRadius: 14, background: C.greenBg, color: C.green, padding: "10px 12px", fontSize: 12.5, fontWeight: 600, lineHeight: 1.5, marginBottom: 16 }}>
         Your garage, goal and decoded quotes stay exactly as they are. Signing in adds to them — it never starts you over.
       </div>
 
@@ -43,7 +43,7 @@ export function SignInPrompt({ capability, onSignedIn, onClose }) {
           adopt the user rather than wait on onAuthChange. */}
       <OtpForm onDone={(session) => onSignedIn(session)} sendLabel="SEND MY CODE" autoFocus />
 
-      <div style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.06em", color: C.inkSoft, marginTop: 14, lineHeight: 1.6 }}>
+      <div style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: C.inkSoft, marginTop: 14, lineHeight: 1.6 }}>
         USED FOR SIGN-IN AND THE ALERTS YOU CHOOSE. NOTHING ELSE.
       </div>
 

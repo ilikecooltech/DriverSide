@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { C, mono, heading } from "../theme.js";
+import { C, mono, heading, sans } from "../theme.js";
 import { QUESTIONS, ARCHETYPES, scoreArchetype } from "../data/archetypes.js";
 import { Kicker, Corners, PrimaryBtn, GhostBtn } from "./ui.jsx";
 
@@ -61,7 +61,7 @@ export function Onboarding({ onConfirm, onCancel }) {
               <button
                 key={v}
                 onClick={() => pick(v)}
-                style={{ textAlign: "left", minHeight: 48, padding: "12px 14px", border: `1px solid ${sel ? C.accent : C.line}`, background: sel ? C.accentTint : C.card, fontSize: 14.5, fontWeight: 600, color: C.ink, cursor: "pointer" }}
+                style={{ borderRadius: 14, textAlign: "left", minHeight: 48, padding: "12px 14px", border: `1px solid ${sel ? C.accent : C.line}`, background: sel ? C.accentTint : C.card, fontSize: 14.5, fontWeight: 600, color: C.ink, cursor: "pointer" }}
               >
                 {t}
               </button>
@@ -105,9 +105,9 @@ export function Onboarding({ onConfirm, onCancel }) {
 
   return (
     <div ref={root} style={{ flex: 1, display: "flex", flexDirection: "column", padding: 20, minHeight: 0, overflowY: "auto" }}>
-      <div style={{ position: "relative", background: C.ink, color: "#fff", padding: "26px 22px", border: `1px solid ${C.line}` }}>
+      <div style={{ borderRadius: 14, position: "relative", background: C.ink, color: "#fff", padding: "26px 22px", border: `1px solid ${C.line}` }}>
         <Corners color="rgba(255,255,255,0.45)" />
-        <div style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", opacity: 0.7, marginBottom: 12 }}>READ FROM YOUR FIVE ANSWERS</div>
+        <div style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", opacity: 0.7, marginBottom: 12 }}>READ FROM YOUR FIVE ANSWERS</div>
         <h1 style={{ margin: 0, fontFamily: heading, fontWeight: 600, fontSize: 42, lineHeight: 1 }}><span className="ds-sr">Your goal: </span>{arch.name}</h1>
         <div style={{ fontSize: 14, opacity: 0.85, margin: "8px 0 14px" }}>{arch.tag}</div>
         <div style={{ fontSize: 13.5, lineHeight: 1.55, opacity: 0.92 }}>{arch.desc}</div>
@@ -115,7 +115,7 @@ export function Onboarding({ onConfirm, onCancel }) {
       <Kicker style={{ letterSpacing: "0.08em", margin: "18px 0 8px" }}>SO EVERY NUMBER WE SHOW YOU OPTIMIZES</Kicker>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         {arch.opts.map((t) => (
-          <span key={t} style={{ border: `1px solid ${C.line}`, background: C.card, fontSize: 12.5, fontWeight: 600, padding: "8px 12px" }}>✓ {t}</span>
+          <span key={t} style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, fontSize: 12.5, fontWeight: 600, padding: "8px 12px" }}>✓ {t}</span>
         ))}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: "auto", paddingTop: 18 }}>

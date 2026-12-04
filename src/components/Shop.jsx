@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { C, mono, heading, fmt } from "../theme.js";
+import { C, mono, heading, fmt, sans } from "../theme.js";
 import {
   BODY_TYPES, FILTER_META, profileFor, defaultFilters, matchScore,
   valueLabel, SAMPLE_INVENTORY, filterInventory, segmentMedian, formatFilterValue,
@@ -86,7 +86,7 @@ export function Shop({ archetypeKey, archetypeName, setup, savedIds, onSave, onO
   return (
     <div style={{ flex: 1, overflowY: "auto", padding: 16, minHeight: 0 }}>
       {/* goal banner — the recommendation's reason, always visible */}
-      <div style={{ background: C.accentTint, padding: "12px 14px", marginBottom: 12 }}>
+      <div style={{ borderRadius: 14, background: C.accentTint, padding: "12px 14px", marginBottom: 12 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
           <Kicker color={C.accentText} style={{ letterSpacing: "0.08em" }}>SHOPPING FOR YOUR GOAL</Kicker>
           <button onClick={onOpenGoal} style={{ minHeight: 44, minWidth: 44, fontSize: 11.5, fontWeight: 700, color: C.accentText, background: "none", border: "none", cursor: "pointer", padding: 0 }}>
@@ -120,14 +120,14 @@ export function Shop({ archetypeKey, archetypeName, setup, savedIds, onSave, onO
         <button
           onClick={() => setShowFilters(!showFilters)}
           aria-expanded={showFilters}
-          style={{ minHeight: 44, padding: "0 14px", cursor: "pointer", fontSize: 13, fontWeight: 700, border: `1px solid ${C.line}`, background: C.card, color: C.accentText, marginLeft: "auto" }}
+          style={{ borderRadius: 14, minHeight: 44, padding: "0 14px", cursor: "pointer", fontSize: 13, fontWeight: 700, border: `1px solid ${C.line}`, background: C.card, color: C.accentText, marginLeft: "auto" }}
         >
           {showFilters ? "Hide filters −" : "More filters +"}
         </button>
       </div>
 
       {showFilters && (
-        <div style={{ border: `1px solid ${C.line}`, background: C.card, padding: 14, marginBottom: 12 }}>
+        <div style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: 14, marginBottom: 12 }}>
           {["maxPrice", "maxMiles", "minYear", "radius"].map(stepper)}
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <label htmlFor="shop-zip" style={{ flex: 1, fontSize: 13, fontWeight: 700 }}>ZIP</label>
@@ -137,7 +137,7 @@ export function Shop({ archetypeKey, archetypeName, setup, savedIds, onSave, onO
               value={filters.zip}
               onChange={(e) => set("zip", e.target.value.replace(/\D/g, "").slice(0, 5))}
               inputMode="numeric"
-              style={{ width: 96, minHeight: 44, padding: "0 10px", border: `1px solid ${C.line}`, background: C.paper, fontFamily: mono, fontSize: 14, fontWeight: 700, color: C.ink }}
+              style={{ borderRadius: 14, width: 96, minHeight: 44, padding: "0 10px", border: `1px solid ${C.line}`, background: C.paper, fontFamily: mono, fontSize: 14, fontWeight: 700, color: C.ink }}
             />
           </div>
           <button
@@ -154,10 +154,10 @@ export function Shop({ archetypeKey, archetypeName, setup, savedIds, onSave, onO
           {source === "loading" ? "SEARCHING…" : `${ranked.length} MATCHES · SORTED BY FIT`}
         </Kicker>
         {source === "sample" && (
-          <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color: C.amber, background: C.amberBg, padding: "3px 7px" }}>SAMPLE INVENTORY</span>
+          <span style={{ borderRadius: 99, fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: C.amber, background: C.amberBg, padding: "3px 7px" }}>SAMPLE INVENTORY</span>
         )}
         {source === "live" && (
-          <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color: C.green }}>LIVE · {filters.zip}</span>
+          <span style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: C.green }}>LIVE · {filters.zip}</span>
         )}
       </div>
 
@@ -179,7 +179,7 @@ export function Shop({ archetypeKey, archetypeName, setup, savedIds, onSave, onO
           const val = valueLabel(v.price, median);
           const tone = val.tone === "good" ? C.green : val.tone === "warn" ? C.amber : C.inkSoft;
           return (
-            <div key={id} style={{ border: `1px solid ${C.line}`, background: C.card, position: "relative" }}>
+            <div key={id} style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, position: "relative" }}>
               {/* The photo and the facts are one button into the vehicle
                   page. Save stays outside it so the two never collide. */}
               <button
@@ -189,7 +189,7 @@ export function Shop({ archetypeKey, archetypeName, setup, savedIds, onSave, onO
               >
               <VehicleImage src={v.image} alt={[v.year, v.make, v.model, v.trim].filter(Boolean).join(" ")} />
               {v.photos?.length > 1 && (
-                <div style={{ position: "absolute", top: 8, left: 8, background: "rgba(22,35,59,0.8)", color: "#fff", fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", padding: "3px 7px" }}>
+                <div style={{ position: "absolute", top: 8, left: 8, background: "rgba(22,35,59,0.8)", color: "#fff", fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", padding: "3px 7px" }}>
                   {v.photos.length} PHOTOS
                 </div>
               )}
@@ -228,7 +228,7 @@ export function Shop({ archetypeKey, archetypeName, setup, savedIds, onSave, onO
                 <button
                   onClick={() => !saved && onSave({ ...v, id })}
                   disabled={saved}
-                  style={{
+                  style={{ borderRadius: 14, 
                     width: "100%", minHeight: 44, marginTop: 10, cursor: saved ? "default" : "pointer",
                     border: `1px solid ${saved ? C.green : C.accent}`,
                     background: saved ? C.greenBg : C.card,

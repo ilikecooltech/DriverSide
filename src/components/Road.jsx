@@ -22,7 +22,7 @@ export function Road({ momentTitle, startedLabel, chapters, position, onOpen, on
     <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
       <div style={{ padding: "16px 16px 6px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-          <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color: C.accentText }}>
+          <span style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: C.accentText }}>
             {[momentTitle?.toUpperCase(), startedLabel ? `STARTED ${startedLabel.toUpperCase()}` : null].filter(Boolean).join(" · ")}
           </span>
           {onChangeMoment && (
@@ -69,7 +69,7 @@ export function Road({ momentTitle, startedLabel, chapters, position, onOpen, on
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
                   <h2 style={{ fontFamily: heading, fontWeight: 700, fontSize: 20, margin: 0 }}>{ch.title}</h2>
-                  <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.05em", color: tone.text }}>
+                  <span style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 600, letterSpacing: "0.05em", color: tone.text }}>
                     <span aria-hidden="true">{tone.mark}</span>{ch.stLabel}{isNext ? " · UP NEXT" : ""}
                   </span>
                 </div>
@@ -77,7 +77,7 @@ export function Road({ momentTitle, startedLabel, chapters, position, onOpen, on
                 {ch.dest && (
                   <button
                     onClick={() => onOpen(ch)}
-                    style={{
+                    style={{ borderRadius: 14, 
                       width: "100%", marginTop: 8, textAlign: "left", cursor: "pointer", fontFamily: sans, color: C.ink,
                       background: C.card, padding: "11px 12px", minHeight: 44, display: "block",
                       border: isNext ? `2px solid ${C.amber}` : `1px solid ${C.line}`,
@@ -90,7 +90,7 @@ export function Road({ momentTitle, startedLabel, chapters, position, onOpen, on
                         <span><b style={{ fontFamily: mono, fontSize: 12, color: C.green }}>MILESTONE</b> · {ch.milestone}</span>
                       </span>
                     )}
-                    <span style={{ display: "flex", justifyContent: isNext ? "space-between" : "flex-end", gap: 8, flexWrap: "wrap", marginTop: 8, fontFamily: mono, fontSize: 12, letterSpacing: "0.04em", color: C.accentText, fontWeight: 700 }}>
+                    <span style={{ display: "flex", justifyContent: isNext ? "space-between" : "flex-end", gap: 8, flexWrap: "wrap", marginTop: 8, fontFamily: sans, fontSize: 12.5, letterSpacing: "0.05em", color: C.accentText, fontWeight: 700 }}>
                       {isNext && ch.nextLine && <span>NEXT: {ch.nextLine}</span>}
                       <span>{ch.cta} <span aria-hidden="true">→</span></span>
                     </span>
