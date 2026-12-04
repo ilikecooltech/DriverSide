@@ -12,7 +12,7 @@
 
 import { supabase } from "./supabase.js";
 
-export const SYNC_KEYS = ["archetype", "archetypeKey", "setup", "cars", "owned", "watching", "dealerSession", "pass", "lifeMoment", "dealHistory"];
+export const SYNC_KEYS = ["archetype", "archetypeKey", "setup", "cars", "owned", "watching", "dealerSession", "pass", "lifeMoment", "dealHistory", "testDrives"];
 
 export function pickSynced(state = {}) {
   const out = {};
@@ -69,6 +69,9 @@ export function mergeStates(local = {}, cloud = {}) {
        past dealer visits are a list, so both phones' are kept. */
     lifeMoment: c.lifeMoment || l.lifeMoment || null,
     dealHistory: joinLists(c.dealHistory, l.dealHistory),
+    /* Test drives are a list like the Garage: both phones' are kept,
+       the account's ranking first. */
+    testDrives: joinLists(c.testDrives, l.testDrives),
   };
   return out;
 }
@@ -76,7 +79,7 @@ export function mergeStates(local = {}, cloud = {}) {
 /* Is there anything on this phone worth bringing into the account? */
 export function hasGuestData(local = {}) {
   const l = pickSynced(local);
-  return Boolean(l.archetypeKey || l.cars?.length || l.owned?.length || l.watching?.length || l.dealerSession || l.lifeMoment || l.dealHistory?.length);
+  return Boolean(l.archetypeKey || l.cars?.length || l.owned?.length || l.watching?.length || l.dealerSession || l.lifeMoment || l.dealHistory?.length || l.testDrives?.length);
 }
 
 /* ── Supabase calls. Each returns { ok, ... } and never throws. ───────── */

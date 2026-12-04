@@ -71,6 +71,12 @@ await expect("Where are you in the process?", "start hero");
 await expect("Pick where you are.", "journey doors");
 await expect("Your plan", "plan checklist on top");
 await expect("NO ACCOUNT NEEDED", "trust chips");
+/* On the front door the wordmark goes back to the brand opening, the
+   front page; I'LL DRIVE brings you straight back. */
+await page.getByRole("button", { name: "BuyNotSold — home" }).click();
+await expect("Their sticker sells the car.", "front-door wordmark returns to the brand opening");
+await btn(/I'LL DRIVE/).click();
+await expect("Where are you in the process?", "back on Start from the brand opening");
 await expectNot("Continue with Google", "social login is deferred");
 await expectNot("Continue with Apple", "social login is deferred");
 /* The duplicate-CTA bug this screen replaced: the old landing offered
@@ -209,8 +215,19 @@ await btn("Profile").click();
 
 // ═══ AT THE DEALER — decode, gates, modes, outcomes ═══
 await btn("Dealer").click();
-/* Dealer mode opens on "which car?"; a quote in hand goes to capture. */
-await expect("Which car are you looking at?", "dealer mode picker");
+/* Dealer mode opens on the test-drive companion, not on the deal. */
+await expect("Drive first. Talk numbers last.", "dealer opens on the test-drive companion");
+await expect("Add a car you drove", "companion starts by adding a drive");
+await expectNot("The table", "no deal until they pick a car");
+/* One tap from the Garage saves a drive, ranked #1 and open to rate. */
+await page.getByRole("region", { name: "Add a car you drove" }).getByRole("button").first().click();
+await expect("Your test drives", "the drive is saved");
+await expect("YOUR PICK", "the first drive is the top pick");
+await page.getByRole("button", { name: "4 stars" }).click();
+await expect("★★★★☆", "rating shows on the card");
+await btn("Car seats fit").click();
+await expect("START THE DEAL ON YOUR #1", "the deal starts from the ranking");
+/* A quote in hand still goes straight to capture. */
 await btn(/^Photograph it$/).click();
 await btn(/PHOTOGRAPH THE QUOTE/).click();
 await page.waitForSelector("text=and up to $3,761", { timeout: 12000 });

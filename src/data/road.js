@@ -78,7 +78,8 @@ export function isFirstVisit(p = {}) {
     p.cars?.length ||
     p.owned?.length ||
     p.watching?.length ||
-    p.dealHistory?.length
+    p.dealHistory?.length ||
+    p.testDrives?.length
   );
 }
 
@@ -252,7 +253,7 @@ export function roadChapters({
     win.nextLine = "PLAN VISIT " + (visits + 1);
   } else {
     win.status = "ahead";
-    win.line = "At the dealer, open a session: the live market number, every offer logged, the words to say.";
+    win.line = "At the dealer, save and rank the cars you test drive, then start the deal on your top pick: the live market number, every offer logged, the words to say.";
     win.nextLine = "OPEN A SESSION AT THE DEALER";
   }
 
