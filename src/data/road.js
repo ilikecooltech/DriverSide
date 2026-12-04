@@ -34,9 +34,79 @@ export const LIFE_MOMENTS = [
      alone, so any seed here would be a guess. Candidate for the fast
      path the mockup describes ("No warning, no patience"). */
   { key: "died", title: "Mine died", line: "No warning, no patience. Fast path, full protection.", archetype: null },
+  /* A parent adding a car for a new driver. First Ride is the honest
+     seed: reliability, insurance in every comparison, all-in cost. */
+  { key: "teen", title: "A new driver", line: "Their first car, your rules. Safe, insurable, affordable.", archetype: "firstride" },
 ];
 
 export const momentByKey = (key) => LIFE_MOMENTS.find((m) => m.key === key) || null;
+
+/* ── 1b. Situations ───────────────────────────────────────────────────
+
+   The one starting question, asked the same way on the front door and
+   on the in-app Start screen: which kind of purchase is this? Each
+   situation holds the life moments that belong to it.
+
+   Ordered by how common each situation is among real purchases (see
+   SITUATION_SOURCES). Replacing a car you have is the large majority,
+   so it comes first, and only that path opens with "I already own a
+   car": its value is the first useful number a replacing buyer can get,
+   before any account or any shopping. */
+export const SITUATIONS = [
+  {
+    key: "replace",
+    title: "Replacing my car",
+    line: "Upgrading, outgrowing it, or it died. Start with what yours is worth.",
+    ownsCar: true,
+    moments: ["upgrade", "family", "commute", "died", "fresh"],
+  },
+  {
+    key: "add",
+    title: "Adding a car",
+    line: "Keeping the one you have: a car for a new driver, or one more for the household.",
+    ownsCar: false,
+    moments: ["teen", "family", "commute"],
+  },
+  {
+    key: "first",
+    title: "My first car",
+    line: "First car, first deal. We make sure both go your way.",
+    ownsCar: false,
+    moments: ["first"],
+  },
+];
+
+export const situationByKey = (key) => SITUATIONS.find((s) => s.key === key) || null;
+
+/* The moments a situation offers, as full records, in its order. */
+export const situationMoments = (key) => (situationByKey(key)?.moments || []).map(momentByKey).filter(Boolean);
+
+/* Where the order comes from. Kept beside the data so the next person to
+   reorder it has to argue with a source. */
+export const SITUATION_SOURCES = [
+  {
+    /* Among repeat buyers (the slide excludes first-time buyers): 80%
+       disposed of a vehicle (40% traded it in, 12% sold it privately,
+       the rest gave, junked, returned or sold it elsewhere); 14% kept
+       theirs. Replacing about 80, adding about 14. */
+    name: "Cox Automotive, 2025 Car Buyer Journey Study, slide 43 (n=2,344, Sep 2024 to Aug 2025)",
+    url: "https://www.coxautoinc.com/retail/wp-content/uploads/sites/20/2026/03/2025-Car-Buyer-Journey-Study.pdf",
+  },
+  {
+    /* 84% of new and 73% of used buyers bought to replace the car they
+       were driving. Older, but the same direction. */
+    name: "Cox Automotive / Autotrader re-purchaser white paper (2015 survey, n=38,169)",
+    url: "https://www.coxautoinc.com/wp-content/uploads/2017/08/15-q4-178-re-purchaserWhitePaper-v8.pdf",
+  },
+  {
+    /* 49% of new and 31% of used transactions include a trade-in. */
+    name: "Edmunds Q1 2024 trade-in data, via Tradepending 2025 trade-in report",
+    url: "https://tradepending.com/blog/blog-2025-automotive-trade-in-market-statistics-dealers/",
+  },
+];
+/* TODO(research): none of these gives the first-time buyers' share of all
+   purchases (Cox leaves them out of the base above). First car sits last
+   as the least common of the three until a source says otherwise. */
 
 /* The goal a moment seeds, tagged so we know it was seeded rather than
    chosen. A seeded goal can be replaced by the next moment; a goal the
@@ -51,10 +121,12 @@ export const isSeeded = (archetype) => Boolean(archetype && archetype.source ===
 
 /* Picking a moment: what gets stored, and what the goal becomes.
    Returns { lifeMoment, archetype }. */
-export function chooseMoment({ archetype = null } = {}, momentKey, now = Date.now()) {
+export function chooseMoment({ archetype = null } = {}, momentKey, now = Date.now(), situationKey = null) {
   const m = momentByKey(momentKey);
   if (!m) return { lifeMoment: null, archetype };
   const lifeMoment = { key: m.key, at: now };
+  /* Which situation it was picked under, when it fits that situation. */
+  if (situationByKey(situationKey)?.moments.includes(m.key)) lifeMoment.situation = situationKey;
   /* Never overwrite a goal the buyer built themselves. */
   if (archetype && !isSeeded(archetype)) return { lifeMoment, archetype };
   return { lifeMoment, archetype: seededArchetype(m.key) };

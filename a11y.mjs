@@ -33,7 +33,7 @@ async function scan(name, { expectHeading = true } = {}) {
 
 await p.goto(BASE); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(800);
 await scan("brand opening", { expectHeading: false });
-await btn(/I'LL DRIVE/).click();
+await btn(/START FREE/).click();
 await scan("start");
 await p.getByRole("button", { name: /^Sign in$/ }).last().click();
 await scan("sign in", { expectHeading: false });
@@ -91,10 +91,13 @@ await p.reload(); await p.waitForTimeout(900);
 if (!(await p.textContent("body")).includes("The table")) fail("a live dealer session should reopen straight into the session");
 if ((await p.textContent("body")).includes("Their sticker sells the car.")) fail("a live dealer session should skip the brand opening");
 await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(900);
-await btn(/GUIDE ME/).focus(); await p.keyboard.press("Enter"); await scan("life moments");
+await btn(/START FREE/).focus(); await p.keyboard.press("Enter"); await scan("start, first visit");
+await btn(/Replacing my car/).focus(); await p.keyboard.press("Enter"); await scan("replacing: own car, then moments");
+await btn(/ADD MY CAR/).click(); await scan("replacing: add your car", { expectHeading: false });
+await btn(/^Cancel$/).first().click();
 await btn(/Growing family/).focus(); await p.keyboard.press("Enter"); await scan("the road");
 await btn(/Change what's changing/).click(); await scan("life moments, from the road");
-await btn(/First car/).click(); await scan("the road, first car");
+await btn(/^My first car$/).click(); await scan("the road, first car");
 if (!(await p.textContent("body")).includes("Starting from First Ride")) fail("road: a new moment should re-seed the goal");
 
 /* Your car vs. what you're shopping: the owned car with a value, then

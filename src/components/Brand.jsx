@@ -9,9 +9,11 @@ import { C_HEX as H, mono, heading, sans } from "../theme.js";
    print), but every line is something the buyer gets and the total is
    what people keep.
 
-   Two ways in, and the contract under them holds for every screen after:
-   GUIDE ME (the life-moment road) and I'LL DRIVE (straight to the tools,
-   so power users and anyone already at a dealer lose nothing).
+   One way in: START FREE goes to the same Start screen the app uses as
+   home, so the front door and the app ask the same first question. The
+   one exception is urgency: someone standing at a dealer skips straight
+   to dealer mode. Start itself carries the guidance-and-control contract
+   (situations to be guided, doors to grab the wheel).
 
    Shown to first-time visitors only (see entryRoute in data/road.js). */
 
@@ -56,7 +58,7 @@ export function BrandMark({ size = 40, as: Tag = "span", style }) {
   );
 }
 
-export function BrandOpening({ onGuide, onDrive }) {
+export function BrandOpening({ onStart, onDealer }) {
   const kept = keptPerDealLabel();
   return (
     <div className="ds-onnavy" style={{ flex: 1, minHeight: 0, overflowY: "auto", background: NAVY, padding: "24px 16px 28px" }}>
@@ -111,27 +113,27 @@ export function BrandOpening({ onGuide, onDrive }) {
 
       <div style={{ maxWidth: 340, margin: "22px auto 0", display: "flex", flexDirection: "column", gap: 10 }}>
         <button
-          onClick={onGuide}
+          onClick={onStart}
           style={{
             minHeight: 60, padding: "11px 14px", border: "none", background: H.green, color: "#FFFFFF",
             cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
           }}
         >
           <span style={{ fontFamily: heading, fontWeight: 700, fontSize: 19, letterSpacing: "0.04em" }}>
-            GUIDE ME <span aria-hidden="true">→</span>
+            START FREE <span aria-hidden="true">→</span>
           </span>
-          <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.04em" }}>START FROM WHAT&apos;S CHANGING IN YOUR LIFE</span>
+          <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.04em" }}>NO ACCOUNT. TELL US YOUR SITUATION.</span>
         </button>
         <button
-          onClick={onDrive}
+          onClick={onDealer}
           style={{
             minHeight: 56, padding: "10px 14px", border: `1px solid ${ON_NAVY_MUTED}`, background: "transparent", color: "#FFFFFF",
             cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
           }}
         >
-          <span style={{ fontFamily: heading, fontWeight: 700, fontSize: 17, letterSpacing: "0.04em" }}>I&apos;LL DRIVE</span>
+          <span style={{ fontFamily: heading, fontWeight: 700, fontSize: 17, letterSpacing: "0.04em" }}>I&apos;M AT A DEALER RIGHT NOW</span>
           <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.04em", color: ON_NAVY_SOFT, lineHeight: 1.45 }}>
-            STRAIGHT TO THE TOOLS: DECODE A QUOTE, RUN NUMBERS, OPEN A DEAL
+            SKIP AHEAD: RANK YOUR TEST DRIVES, WORK THE DEAL
           </span>
         </button>
       </div>

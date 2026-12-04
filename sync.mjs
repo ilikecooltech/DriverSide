@@ -43,8 +43,8 @@ async function phone(name) {
   const p = await ctx.newPage(); p.setDefaultTimeout(8000);
   p.on("pageerror", (e) => console.log(name, "PAGE ERROR", e.message));
   await p.goto("http://localhost:8787/"); await p.waitForTimeout(800);
-  /* A first visit opens on the brand screen; I'LL DRIVE is the way to the doors. */
-  const drive = p.getByRole("button", { name: /I'LL DRIVE/ });
+  /* A first visit opens on the brand screen; START FREE is the way to Start. */
+  const drive = p.getByRole("button", { name: /START FREE/ });
   if (await drive.count()) { await drive.click(); await p.waitForTimeout(200); }
   return p;
 }

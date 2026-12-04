@@ -63,20 +63,28 @@ await expectNot("AVG KEPT PER DECODED DEAL", "unsourced sticker total stays hidd
 await expectNot("$1,410", "no unsourced population claim");
 await expect("NO ACCOUNT REQUIRED", "sticker fine print");
 await expect("A GUIDED NEXT STEP, AND THE WHEEL IF YOU WANT IT", "the guidance-and-control contract");
-/* I'LL DRIVE is the power user's door: straight to the existing toolbox. */
-await btn(/I'LL DRIVE/).click();
+await expect("I'M AT A DEALER RIGHT NOW", "the urgent way in");
+/* One way in: the same Start screen the app uses as home. */
+await btn(/START FREE/).click();
 
-// ═══ START — five doors, guest-first, one account line ═══
-await expect("Where are you in the process?", "start hero");
-await expect("Pick where you are.", "journey doors");
+// ═══ START — the situation question, then the doors, one account line ═══
+await expect("What brings you here?", "start hero asks the situation");
+await expect("Pick your situation", "situation lead");
+await expect("MOST BUYERS START HERE", "replacing is marked most common");
+{
+  const order = await page.getByRole("list", { name: "Your situation" }).getByRole("button").allTextContents();
+  const keys = order.map((t) => (t.includes("Replacing my car") ? "replace" : t.includes("Adding a car") ? "add" : t.includes("My first car") ? "first" : "?"));
+  if (keys.join() !== "replace,add,first") throw new Error("situations out of order: " + keys.join());
+}
+await expect("Already in the middle of it?", "the doors under the situations");
 await expect("Your plan", "plan checklist on top");
 await expect("NO ACCOUNT NEEDED", "trust chips");
 /* On the front door the wordmark goes back to the brand opening, the
-   front page; I'LL DRIVE brings you straight back. */
+   front page; START FREE brings you straight back. */
 await page.getByRole("button", { name: "BuyNotSold — home" }).click();
 await expect("Their sticker sells the car.", "front-door wordmark returns to the brand opening");
-await btn(/I'LL DRIVE/).click();
-await expect("Where are you in the process?", "back on Start from the brand opening");
+await btn(/START FREE/).click();
+await expect("What brings you here?", "back on Start from the brand opening");
 await expectNot("Continue with Google", "social login is deferred");
 await expectNot("Continue with Apple", "social login is deferred");
 /* The duplicate-CTA bug this screen replaced: the old landing offered
@@ -97,7 +105,7 @@ await btn(/SEND MY CODE/).click();
 await page.waitForSelector("text=Text-message sign-in is coming soon", { timeout: 5000 });
 await expect("Text-message sign-in is coming soon", "a phone number gets a plain next step");
 await btn(/Not now — just let me in/).click();
-await expect("Pick where you are.", "back to the doors, still a guest");
+await expect("Pick your situation", "back to Start, still a guest");
 /* Shop is the one door that needs a goal first — it ranks against one. */
 await btn(/Just looking/).click();
 
@@ -128,7 +136,7 @@ await page.waitForSelector("text=MATCHES · SORTED BY FIT", { timeout: 8000 });
 
 /* ═══ HOME LOGO — the wordmark is a real control ═══ */
 await page.getByRole("button", { name: "BuyNotSold — home" }).click();
-await expect("Where are you in the process?", "wordmark returns to Start");
+await expect("What brings you here?", "wordmark returns to Start");
 await page.getByRole("button", { name: "Shop", exact: true }).click();
 await page.waitForSelector("text=MATCHES · SORTED BY FIT", { timeout: 8000 });
 
@@ -387,7 +395,7 @@ await page.getByRole("button", { name: "Shop", exact: true }).click();
 await page.waitForSelector("text=MATCHES · SORTED BY FIT", { timeout: 5000 });
 await page.screenshot({ path: "/tmp/shot-desktop-shop.png" });
 
-/* ═══ THE ROAD — brand, GUIDE ME, a life moment, the five chapters ═══
+/* ═══ THE ROAD — brand, START FREE, a situation, a life moment, the five chapters ═══
    A fresh first visit at phone width. The moment seeds the goal, every
    chapter opens the real screen, and the toolbox is always one tap away. */
 await page.setViewportSize({ width: 375, height: 812 });
@@ -395,9 +403,18 @@ await page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); 
 await page.reload({ waitUntil: "domcontentloaded" });
 await page.waitForTimeout(900);
 await expect("Their sticker sells the car.", "brand opening again on a fresh device");
-await btn(/GUIDE ME/).click();
-await expect("What's changing in your life?", "life-moment question");
-for (const m of ["Growing family", "First car", "New commute", "Fresh start", "The upgrade", "Mine died"]) await expect(m, `moment: ${m}`);
+await btn(/START FREE/).click();
+/* Adding a car never opens with "I already own a car"; replacing does. */
+await btn(/Adding a car/).click();
+await expect("Who is it for?", "adding asks who the car is for");
+for (const m of ["A new driver", "Growing family", "New commute"]) await expect(m, `adding moment: ${m}`);
+await expectNot("I already own a car", "no owned-car step when adding a car");
+await btn(/^Replacing my car$/).click();
+await expect("Replacing your car", "switch situation from the moment step");
+await expect("I already own a car", "replacing opens with the car you own");
+await expect("ADD MY CAR, SEE WHAT IT'S WORTH", "owned car value comes first");
+await expect("What's behind the switch?", "then the reason");
+for (const m of ["The upgrade", "Growing family", "New commute", "Mine died", "Fresh start"]) await expect(m, `replacing moment: ${m}`);
 await expect("Skip the story, open the toolbox", "the wheel on the moment screen");
 await btn(/Growing family/).click();
 await expect("The road to your next chapter.", "the Road");
