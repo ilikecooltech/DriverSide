@@ -165,6 +165,9 @@ export function SideNav({ tab, onGo, brand, dealerLive = false, dark = false }) 
     );
   };
   const dealerOn = tab === "dealer";
+  /* Outlined while researching, so it doesn't pull the eye from Shop and
+     Garage; solid dark once a dealer session is running or you're in it. */
+  const solid = dealerLive || dealerOn;
   return (
     <nav aria-label="Primary" style={{ width: SIDE_NAV_WIDTH, flexShrink: 0, height: "100vh", position: "sticky", top: 0, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 4, padding: "14px 14px 18px", background: K.bg, borderRight: `1px solid ${K.rule}`, fontFamily: sans }}>
       <div style={{ minHeight: 44, display: "flex", alignItems: "center", padding: "0 6px", marginBottom: 14 }}>{brand}</div>
@@ -172,7 +175,7 @@ export function SideNav({ tab, onGo, brand, dealerLive = false, dark = false }) 
       <button
         onClick={() => onGo("dealer")}
         aria-current={dealerOn ? "page" : undefined}
-        style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 60, padding: "10px 14px", border: dealerOn ? `2px solid ${C.highlight}` : "none", borderRadius: 14, cursor: "pointer", fontFamily: sans, textAlign: "left", background: K.cta, color: K.ctaInk }}
+        style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 60, padding: "10px 14px", border: dealerOn ? `2px solid ${C.highlight}` : solid ? "2px solid transparent" : `2px solid ${K.onBg}`, borderRadius: 14, cursor: "pointer", fontFamily: sans, textAlign: "left", background: solid ? K.cta : "transparent", color: solid ? K.ctaInk : K.onBg }}
       >
         <span style={{ position: "relative", display: "flex" }}>
           <NavIcon name="dealer" />
@@ -180,7 +183,7 @@ export function SideNav({ tab, onGo, brand, dealerLive = false, dark = false }) 
         </span>
         <span>
           <b style={{ display: "block", fontSize: 15 }}>I'm at a dealer</b>
-          <span style={{ display: "block", fontSize: 12.5, color: dark ? D.ink2 : "#C9D6EA" }}>{dealerLive ? "Session in progress" : "Switch to dealer mode"}</span>
+          <span style={{ display: "block", fontSize: 12.5, color: solid ? (dark ? D.ink2 : "#C9D6EA") : K.off }}>{dealerLive ? "Session in progress" : "Switch to dealer mode"}</span>
         </span>
       </button>
     </nav>
