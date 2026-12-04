@@ -298,7 +298,7 @@ export function Start({ cars, archetypeName, setup, onEnter, onSignedIn, hasPass
       )}
 
       {/* ── the doors, as tiles: two across on a phone, three on a wide
-          screen. The dealer tile is dark and first: someone at a desk
+          screen. Just looking leads; the dealer tile beside it stays dark: someone at a desk
           right now has the least time and the most to lose. ── */}
       <div style={{ padding: "16px 16px 8px" }}>
         <h2 style={{ fontFamily: heading, fontWeight: 700, fontSize: 21, margin: "0 0 10px" }}>{asking ? "Already in the middle of it?" : showPlan ? "Jump to" : "Start wherever you are"}</h2>
