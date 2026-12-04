@@ -764,7 +764,7 @@ export default function App() {
           current={lifeMoment?.key || null}
           situation={situationKey} onSituation={openSituation}
           owned={owned} gas={gas} zip={setup.zip || "77471"} onAddOwned={addOwned}
-          onOwnedValue={setOwnedValue} onUseAsTrade={useAsTrade} tradeCar={setup.tradeCar || ""}
+          onOwnedValue={setOwnedValue} onOwnedLoan={setOwnedLoan} onUseAsTrade={useAsTrade} tradeCar={setup.tradeCar || ""}
           onPick={(k) => pickMoment(k)}
           onSkip={() => { setFront("start"); track("moments_skipped"); }}
           onBack={() => setFront("start")}
@@ -1019,7 +1019,7 @@ export default function App() {
               current={lifeMoment?.key || null}
               situation={situationKey} onSituation={openSituation}
               owned={owned} gas={gas} zip={setup.zip || "77471"} onAddOwned={addOwned}
-              onOwnedValue={setOwnedValue} onUseAsTrade={useAsTrade} tradeCar={setup.tradeCar || ""}
+              onOwnedValue={setOwnedValue} onOwnedLoan={setOwnedLoan} onUseAsTrade={useAsTrade} tradeCar={setup.tradeCar || ""}
               onPick={(k) => pickMoment(k)}
               onSkip={() => { setTab("start"); track("moments_skipped"); }}
               onBack={() => setTab(lifeMoment ? "road" : "start")}
