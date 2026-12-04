@@ -1,4 +1,5 @@
-/* Accessibility check: walks every main screen at phone width, runs axe
+/* Accessibility check: walks every main screen at phone width (or
+   A11Y_WIDTH=820 for tablet, 1440 for laptop), runs axe
    (WCAG 2.0 to 2.2, A and AA, plus best practices) on each, and checks
    the keyboard behaviors axe can't see: focus lands on each new screen's
    heading, the Ask panel keeps focus inside and returns it, LOG IT is
@@ -13,7 +14,8 @@ import { buildSnapshot, shareUrl } from "./src/lib/shareLink.js";
 const AXE = fs.readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const BASE = process.env.BASE_URL || "http://localhost:8787";
 const b = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
-const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+const W = Number(process.env.A11Y_WIDTH) || 390;
+const p = await b.newPage({ viewport: { width: W, height: W >= 1024 ? 900 : 844 } });
 p.setDefaultTimeout(8000);
 const btn = (n, o) => p.getByRole("button", { name: n, ...o });
 const problems = [];
@@ -48,7 +50,8 @@ await btn(/My family changed/).click(); await scan("goal question 2");
 for (const t of ["Trade or sell", "Lowest total cost", "A few times", "Safety"]) await btn(new RegExp(t)).click();
 await scan("goal result");
 await btn(/SOUNDS LIKE ME/).click(); await p.waitForTimeout(1200); await scan("shop");
-await btn(/More filters/).click(); await scan("shop filters", { expectHeading: false });
+/* On a laptop the filters are always open beside the results. */
+if (W < 1024) { await btn(/More filters/).click(); await scan("shop filters", { expectHeading: false }); }
 await p.getByRole("button", { name: /See photos and details/ }).first().click(); await p.waitForTimeout(600); await scan("car page");
 await btn("Garage", { exact: true }).click(); await scan("garage");
 await btn(/Paste a link from any site/).first().click(); await scan("paste a link", { expectHeading: false });
@@ -56,10 +59,11 @@ await btn(/FIND THIS CAR/).click(); await scan("paste a link error", { expectHea
 await btn("Tools", { exact: true }).click(); await scan("tools");
 await p.getByRole("button", { name: /Payment and total cost/ }).click(); await scan("calculator");
 await btn("Profile").click(); await scan("profile");
-await btn("Dealer", { exact: true }).click(); await scan("dealer");
+const dealerTab = () => (W < 1024 ? btn("Dealer", { exact: true }) : btn(/I'm at a dealer/));
+await dealerTab().click(); await scan("dealer");
 await btn(/^Photograph it$/).click(); await scan("photograph the quote");
 await btn(/PHOTOGRAPH THE QUOTE/).click(); await p.waitForTimeout(5000); await scan("quote decoded");
-await btn("Dealer", { exact: true }).click();
+await dealerTab().click();
 const picker = p.getByRole("button", { name: /not in my Garage/ });
 if (!(await picker.count())) { const back = p.getByRole("button", { name: /^Back to/ }); if (await back.count()) await back.click(); }
 await scan("test-drive companion");

@@ -4,7 +4,7 @@ import {
   BODY_TYPES, FILTER_META, profileFor, defaultFilters, matchScore,
   valueLabel, SAMPLE_INVENTORY, filterInventory, segmentMedian, formatFilterValue,
 } from "../data/shopping.js";
-import { Kicker, PrimaryBtn, useDesktop, VehicleImage, Slider } from "./ui.jsx";
+import { Kicker, PrimaryBtn, useDesktop, VehicleImage, Slider, useWide, useTablet } from "./ui.jsx";
 import { LeverageLine } from "./Leverage.jsx";
 
 /* Shop — where the journey starts. The goal picks what you see; the
@@ -19,6 +19,8 @@ export function Shop({ archetypeKey, archetypeName, setup, savedIds, onSave, onO
   const [source, setSource] = useState("loading");
   const [showFilters, setShowFilters] = useState(false);
   const desktop = useDesktop();
+  const wide = useWide();
+  const tablet = useTablet();
 
   // Re-seed filters when the buyer's goal changes.
   useEffect(() => { setFilters(defaultFilters(profile, setup)); }, [archetypeKey]);
@@ -97,8 +99,12 @@ export function Shop({ archetypeKey, archetypeName, setup, savedIds, onSave, onO
         <div style={{ fontSize: 12.5, color: C.ink, lineHeight: 1.5, marginTop: 2 }}>{profile.why}</div>
       </div>
 
+      {/* Laptop: filters stay beside the results instead of scrolling
+          away above them, and listings run three or four across. */}
+      <div style={wide ? { display: "grid", gridTemplateColumns: "260px minmax(0, 1fr)", gap: 20, alignItems: "start" } : undefined}>
+      <aside aria-label="Filters" style={wide ? { position: "sticky", top: 0, borderRadius: 16, background: C.card, border: `1px solid ${C.line}`, padding: 14 } : undefined}>
       {/* filter bar */}
-      <div style={{ display: "flex", gap: 6, marginBottom: 10, flexWrap: "wrap" }}>
+      <div role="group" aria-label="Body type" style={{ display: "flex", gap: 6, marginBottom: 10, flexWrap: "wrap" }}>
         {BODY_TYPES.map((b) => (
           <button
             key={b}
@@ -106,7 +112,7 @@ export function Shop({ archetypeKey, archetypeName, setup, savedIds, onSave, onO
             aria-pressed={filters.bodyType === b}
             style={{
               /* On: solid ink and a check mark, not just a tint (WCAG 1.4.1). */
-              minHeight: 44, padding: "0 14px", cursor: "pointer", fontSize: 13, fontWeight: 700,
+              borderRadius: 99, minHeight: 44, padding: "0 14px", cursor: "pointer", fontSize: 13, fontWeight: 700,
               display: "inline-flex", alignItems: "center", gap: 6,
               border: `1.5px solid ${filters.bodyType === b ? C.ink : C.control}`,
               background: filters.bodyType === b ? C.ink : C.card,
@@ -117,17 +123,17 @@ export function Shop({ archetypeKey, archetypeName, setup, savedIds, onSave, onO
             {b}
           </button>
         ))}
-        <button
+        {!wide && <button
           onClick={() => setShowFilters(!showFilters)}
           aria-expanded={showFilters}
           style={{ borderRadius: 14, minHeight: 44, padding: "0 14px", cursor: "pointer", fontSize: 13, fontWeight: 700, border: `1px solid ${C.line}`, background: C.card, color: C.accentText, marginLeft: "auto" }}
         >
           {showFilters ? "Hide filters −" : "More filters +"}
-        </button>
+        </button>}
       </div>
 
-      {showFilters && (
-        <div style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: 14, marginBottom: 12 }}>
+      {(showFilters || wide) && (
+        <div style={wide ? { marginTop: 6 } : { borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, padding: 14, marginBottom: 12 }}>
           {["maxPrice", "maxMiles", "minYear", "radius"].map(stepper)}
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <label htmlFor="shop-zip" style={{ flex: 1, fontSize: 13, fontWeight: 700 }}>ZIP</label>
@@ -149,6 +155,8 @@ export function Shop({ archetypeKey, archetypeName, setup, savedIds, onSave, onO
         </div>
       )}
 
+      </aside>
+      <section aria-label="Matches">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
         <Kicker>
           {source === "loading" ? "SEARCHING…" : `${ranked.length} MATCHES · SORTED BY FIT`}
@@ -172,14 +180,14 @@ export function Shop({ archetypeKey, archetypeName, setup, savedIds, onSave, onO
         </div>
       )}
 
-      <div style={{ display: "grid", gridTemplateColumns: desktop ? "1fr 1fr" : "1fr", gap: 12 }}>
+      <div style={{ display: "grid", gridTemplateColumns: wide ? "repeat(auto-fill, minmax(250px, 1fr))" : desktop || tablet ? "1fr 1fr" : "1fr", gap: wide ? 16 : 12 }}>
         {ranked.map((v, i) => {
           const id = v.id || `${v.year}-${v.make}-${v.model}-${v.price}`;
           const saved = savedIds.includes(id);
           const val = valueLabel(v.price, median);
           const tone = val.tone === "good" ? C.green : val.tone === "warn" ? C.amber : C.inkSoft;
           return (
-            <div key={id} style={{ borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, position: "relative" }}>
+            <div key={id} style={{ borderRadius: 16, border: `1px solid ${C.line}`, background: C.card, position: "relative", overflow: "hidden" }}>
               {/* The photo and the facts are one button into the vehicle
                   page. Save stays outside it so the two never collide. */}
               <button
@@ -194,7 +202,7 @@ export function Shop({ archetypeKey, archetypeName, setup, savedIds, onSave, onO
                 </div>
               )}
               {i === 0 && (
-                <div style={{ position: "absolute", top: -1, right: -1, background: C.green, color: "#fff", fontFamily: mono, fontSize: 12, letterSpacing: "0.1em", padding: "4px 8px" }}>BEST MATCH</div>
+                <div style={{ position: "absolute", top: -1, right: -1, background: C.green, color: "#fff", fontFamily: sans, fontSize: 12.5, fontWeight: 700, letterSpacing: "0.05em", padding: "5px 10px", borderBottomLeftRadius: 12 }}>BEST MATCH</div>
               )}
               <div style={{ padding: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
@@ -214,8 +222,8 @@ export function Shop({ archetypeKey, archetypeName, setup, savedIds, onSave, onO
                     </div>
                   </div>
                 </div>
-                <div style={{ height: 4, background: C.line, margin: "10px 0 8px" }}>
-                  <div style={{ width: `${v.match}%`, height: 4, background: v.match >= 80 ? C.green : C.amber }} />
+                <div style={{ height: 6, borderRadius: 6, overflow: "hidden", background: C.line, margin: "10px 0 8px" }}>
+                  <div style={{ width: `${v.match}%`, height: 6, borderRadius: 6, background: v.match >= 80 ? C.green : C.amber }} />
                 </div>
                 <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 12.5 }}>
                   <span style={{ color: tone, fontWeight: 700 }}>{val.text}</span>
@@ -242,6 +250,8 @@ export function Shop({ archetypeKey, archetypeName, setup, savedIds, onSave, onO
             </div>
           );
         })}
+      </div>
+      </section>
       </div>
 
       {source === "sample" && ranked.length > 0 && (

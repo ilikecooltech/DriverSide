@@ -56,7 +56,7 @@ export function isDealerSessionLive(deal, dealView) {
   return Boolean(deal) && !DEAL_ENDED.includes(dealView);
 }
 
-export function BottomNav({ tab, onGo, desktop, dealerLive = false, dark = false }) {
+export function BottomNav({ tab, onGo, desktop, tablet = desktop, dealerLive = false, dark = false }) {
   const K = dark ? { bg: D.card, rule: D.rule, on: D.ink, off: D.ink2, bar: D.link, dot: D.alert } : { bg: C.card, rule: C.line, on: C.ink, off: C.inkSoft, bar: C.accent, dot: C.green };
   return (
     <nav
@@ -67,7 +67,7 @@ export function BottomNav({ tab, onGo, desktop, dealerLive = false, dark = false
         left: "50%",
         transform: "translateX(-50%)",
         width: "100%",
-        maxWidth: desktop ? 760 : 520,
+        maxWidth: tablet ? 820 : 520,
         zIndex: 20,
         background: K.bg,
         borderTop: `1px solid ${K.rule}`,
@@ -136,6 +136,53 @@ export function BottomNav({ tab, onGo, desktop, dealerLive = false, dark = false
           </button>
         );
       })}
+    </nav>
+  );
+}
+
+/* Laptop navigation: a side rail instead of a phone tab bar. Research
+   destinations stack at the top; the dealer is the dark action pinned at
+   the bottom, the same weight it carries on the Start tiles, because it's
+   a different posture (on the lot, phone out), not one more tab. */
+export const SIDE_NAV_WIDTH = 232;
+
+export function SideNav({ tab, onGo, brand, dealerLive = false, dark = false }) {
+  const K = dark
+    ? { bg: D.card, rule: D.rule, on: D.bg, onBg: D.ink, off: D.ink2, dot: D.alert, cta: D.raised, ctaInk: D.ink }
+    : { bg: C.card, rule: C.line, on: "#FFFFFF", onBg: C.ink, off: C.inkSoft, dot: C.green, cta: "#111B2E", ctaInk: "#FFFFFF" };
+  const item = (it) => {
+    const on = tab === it.key;
+    return (
+      <button
+        key={it.key}
+        onClick={() => onGo(it.key)}
+        aria-current={on ? "page" : undefined}
+        style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 46, padding: "0 14px", border: "none", borderRadius: 12, cursor: "pointer", fontFamily: sans, fontSize: 15, fontWeight: on ? 700 : 600, textAlign: "left", background: on ? K.onBg : "transparent", color: on ? K.on : K.off }}
+      >
+        <NavIcon name={it.key} />
+        {it.label}
+      </button>
+    );
+  };
+  const dealerOn = tab === "dealer";
+  return (
+    <nav aria-label="Primary" style={{ width: SIDE_NAV_WIDTH, flexShrink: 0, height: "100vh", position: "sticky", top: 0, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 4, padding: "14px 14px 18px", background: K.bg, borderRight: `1px solid ${K.rule}`, fontFamily: sans }}>
+      <div style={{ minHeight: 44, display: "flex", alignItems: "center", padding: "0 6px", marginBottom: 14 }}>{brand}</div>
+      {NAV_ITEMS.filter((it) => it.key !== "dealer").map(item)}
+      <button
+        onClick={() => onGo("dealer")}
+        aria-current={dealerOn ? "page" : undefined}
+        style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 60, padding: "10px 14px", border: dealerOn ? `2px solid ${C.highlight}` : "none", borderRadius: 14, cursor: "pointer", fontFamily: sans, textAlign: "left", background: K.cta, color: K.ctaInk }}
+      >
+        <span style={{ position: "relative", display: "flex" }}>
+          <NavIcon name="dealer" />
+          {dealerLive && <span className="ds-pulse" aria-hidden="true" style={{ position: "absolute", top: -2, right: -5, width: 7, height: 7, borderRadius: "50%", background: K.dot }} />}
+        </span>
+        <span>
+          <b style={{ display: "block", fontSize: 15 }}>I'm at a dealer</b>
+          <span style={{ display: "block", fontSize: 12.5, color: dark ? D.ink2 : "#C9D6EA" }}>{dealerLive ? "Session in progress" : "Switch to dealer mode"}</span>
+        </span>
+      </button>
     </nav>
   );
 }

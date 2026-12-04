@@ -4,6 +4,30 @@ import { C_HEX as H } from "../theme.js";
 
 /* Desktop breakpoint hook — the app is mobile-first; ≥900px widens the
    shell and switches the Garage to a two-column grid. */
+/* Any media query as state. */
+export function useMedia(query) {
+  const [on, setOn] = React.useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
+  React.useEffect(() => {
+    const mq = window.matchMedia(query);
+    const fn = (e) => setOn(e.matches);
+    mq.addEventListener("change", fn);
+    setOn(mq.matches);
+    return () => mq.removeEventListener("change", fn);
+  }, [query]);
+  return on;
+}
+
+/* Three layouts, picked by screen and by job:
+   phone (under 600px) — one column, bottom tab bar, the at-the-dealer posture;
+   tablet (600–1023px) — wider column, bottom tab bar still (it's a touch screen);
+   laptop (1024px and up) — side nav, and research screens (Start, Shop)
+   open into two columns because that's where people sit and compare. */
+export const WIDE_QUERY = "(min-width: 1024px)";
+export const useWide = () => useMedia(WIDE_QUERY);
+export const useTablet = () => useMedia("(min-width: 600px)");
+/* The column width when there is no side nav. */
+export const columnMax = (tablet) => (tablet ? 820 : 520);
+
 export function useDesktop() {
   const [desktop, setDesktop] = React.useState(
     () => typeof window !== "undefined" && window.matchMedia("(min-width: 900px)").matches
