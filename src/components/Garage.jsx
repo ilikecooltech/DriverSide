@@ -84,7 +84,7 @@ const tag = (text, bg, color) => (
 
 /* A car the buyer already owns: no price or match, just what it costs
    to keep and how it compares. */
-function OwnedCard({ car, gas, onRemove, onStats, zip, onValue, onUseAsTrade, isTrade }) {
+function OwnedCard({ car, gas, onRemove, onStats, zip, onValue, onLoan, onUseAsTrade, isTrade }) {
   return (
     <div style={{ border: `1.5px solid ${C.ink}`, background: C.card, padding: 14 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
@@ -95,7 +95,7 @@ function OwnedCard({ car, gas, onRemove, onStats, zip, onValue, onUseAsTrade, is
         </div>
         <button onClick={() => onRemove(car.id)} style={{ minHeight: 44, minWidth: 44, fontSize: 12, fontWeight: 700, color: C.red, background: "none", border: "none", cursor: "pointer", padding: "6px 2px" }}>Remove</button>
       </div>
-      {onValue && <OwnedValue car={car} zip={zip} onValue={onValue} onUseAsTrade={onUseAsTrade} isTrade={isTrade} />}
+      {onValue && <OwnedValue car={car} zip={zip} onValue={onValue} onLoan={onLoan} onUseAsTrade={onUseAsTrade} isTrade={isTrade} />}
       <CarStats car={car} gas={gas} onStats={onStats} />
     </div>
   );
@@ -121,7 +121,7 @@ function CompareCta({ owned, cars, onClick }) {
 }
 
 export function Garage({ cars, archetypeKey, archetypeName, onAdd, onRemove, onRank, onOpenDecode, onShop, onOpen, watchingIds = [], onShare,
-  owned = [], onAddOwned, onRemoveOwned, onCarStats, onOwnedValue, onUseAsTrade, tradeCar = "", gas, loc, zip, sharedLink = null, onSharedLinkUsed, openLinkNonce = 0, onLinkOpened }) {
+  owned = [], onAddOwned, onRemoveOwned, onCarStats, onOwnedValue, onOwnedLoan, onUseAsTrade, tradeCar = "", gas, loc, zip, sharedLink = null, onSharedLinkUsed, openLinkNonce = 0, onLinkOpened }) {
   const [adding, setAdding] = useState(false);
   /* A link shared in from another app (Android share sheet) opens the
      paste box with it already filled in. */
@@ -200,7 +200,7 @@ export function Garage({ cars, archetypeKey, archetypeName, onAdd, onRemove, onR
           {ownedForm}
           <div style={{ display: "grid", gridTemplateColumns: desktop ? "1fr 1fr" : "1fr", gap: 12 }}>
             {owned.map((c) => <OwnedCard key={c.id} car={c} gas={gas} onRemove={onRemoveOwned} onStats={onCarStats}
-              zip={zip} onValue={onOwnedValue} onUseAsTrade={onUseAsTrade} isTrade={Boolean(tradeCar) && tradeCar === c.title} />)}
+              zip={zip} onValue={onOwnedValue} onLoan={onOwnedLoan} onUseAsTrade={onUseAsTrade} isTrade={Boolean(tradeCar) && tradeCar === c.title} />)}
           </div>
           {cars.length === 0 && owned.length > 0 && !addingOwned && (
             <div style={{ marginTop: 10, fontSize: 13, lineHeight: 1.5, color: C.inkSoft }}>

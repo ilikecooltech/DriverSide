@@ -10,6 +10,12 @@ export const TYPICAL_MILES = 12000;
 
 const clean = (s) => String(s || "").trim();
 
+export function loanAmount(v) {
+  if (v === "" || v == null) return null;
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
 export function toOwnedItem(stats, extra = {}) {
   const s = stats || {};
   const title = [s.year, s.make, s.model, clean(s.trim)].filter(Boolean).join(" ");
@@ -20,6 +26,8 @@ export function toOwnedItem(stats, extra = {}) {
     vin: s.vin || null,
     miles: Number(extra.miles) || 0,
     milesPerYear: Number(extra.milesPerYear) || null,
+    /* What's left on the loan: 0 means paid off, null means not told. */
+    loanPayoff: loanAmount(extra.loanPayoff),
     stats: pickStats(s),
   };
 }

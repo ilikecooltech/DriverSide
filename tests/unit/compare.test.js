@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import {
   aaaClass, AAA_2026, valueFromMarket, ownValue, valueLine, energyPerYear, depreciationPerYear,
-  runningPerYear, compareTable, score, needsStats, researchLinks, sideBySideUrl,
+  runningPerYear, compareTable, score, needsStats, researchLinks, sideBySideUrl, equity, equityLine,
 } from "../../src/data/compare.js";
-import { toOwnedItem } from "../../src/data/owned.js";
+import { toOwnedItem, loanAmount } from "../../src/data/owned.js";
 
 const camry = toOwnedItem({
   year: 2016, make: "Toyota", model: "Camry", epaId: "36700", mpgCity: 25, mpgHwy: 35, mpgComb: 28,
@@ -139,5 +139,40 @@ describe("research the rest", () => {
   it("links EPA's side-by-side only with two or more EPA ids", () => {
     expect(sideBySideUrl([owned, rav4])).toBe("https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=36700&id=47001");
     expect(sideBySideUrl([owned, ev])).toBe(null);
+  });
+});
+
+describe("the loan on your car", () => {
+  it("reads a payoff: blank is unknown, 0 is paid off", () => {
+    expect(loanAmount("")).toBe(null);
+    expect(loanAmount(undefined)).toBe(null);
+    expect(loanAmount("0")).toBe(0);
+    expect(loanAmount("8250")).toBe(8250);
+    expect(loanAmount(-5)).toBe(null);
+    expect(toOwnedItem({ year: 2016, make: "Toyota", model: "Camry" }, { loanPayoff: "6000" }).loanPayoff).toBe(6000);
+    expect(toOwnedItem({ year: 2016, make: "Toyota", model: "Camry" }).loanPayoff).toBe(null);
+  });
+  it("works out equity only when both numbers are known", () => {
+    expect(equity(owned)).toBe(null);
+    expect(equity({ ...owned, loanPayoff: 0 })).toBe(11500);
+    expect(equity({ ...owned, loanPayoff: 14000 })).toBe(-2500);
+    expect(equity({ ...camry, loanPayoff: 4000 })).toBe(null);
+  });
+  it("says plainly when you're underwater", () => {
+    expect(equityLine({ ...owned, loanPayoff: 14000 })).toMatchObject({ tone: "bad" });
+    expect(equityLine({ ...owned, loanPayoff: 14000 }).text).toMatch(/Underwater by about \$2,500/);
+    expect(equityLine({ ...owned, loanPayoff: 0 })).toMatchObject({ tone: "good", text: expect.stringMatching(/Paid off/) });
+    expect(equityLine({ ...owned, loanPayoff: 4000 }).text).toMatch(/\$7,500 toward your next car/);
+    expect(equityLine(owned)).toBe(null);
+  });
+  it("uses equity, not value, for the cost to switch once the loan is known", () => {
+    const rows = (base) => compareTable(base, [rav4], { gasPrice: 3.5 }).flatMap((x) => x.rows);
+    const under = rows({ ...owned, loanPayoff: 14000 });
+    expect(under.find((r) => r.label === "Cost to switch").cells[1].n).toBe(33500 + 2500);
+    expect(under.find((r) => r.label === "Your equity").cells[0].text).toBe("−$2,500");
+    expect(under.find((r) => r.label === "Left on the loan").cells[0].text).toBe("$14,000");
+    const paid = rows({ ...owned, loanPayoff: 0 });
+    expect(paid.find((r) => r.label === "Left on the loan")).toBeUndefined();
+    expect(paid.find((r) => r.label === "Cost to switch").cells[1].n).toBe(22000);
   });
 });

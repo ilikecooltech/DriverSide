@@ -42,6 +42,7 @@ export function AddOwnedCar({ gas, onAdd, onCancel }) {
   const [vin, setVin] = useState("");
   const [miles, setMiles] = useState("");
   const [perYear, setPerYear] = useState("");
+  const [payoff, setPayoff] = useState("");
   const [makes, setMakes] = useState([]);
   const [models, setModels] = useState([]);
   const [options, setOptions] = useState([]);
@@ -71,7 +72,7 @@ export function AddOwnedCar({ gas, onAdd, onCancel }) {
     } catch { setStatus("Lookup failed. Check your connection and try again."); }
   };
 
-  const preview = found ? toOwnedItem(found, { miles, milesPerYear: perYear }) : null;
+  const preview = found ? toOwnedItem(found, { miles, milesPerYear: perYear, loanPayoff: payoff }) : null;
 
   return (
     <div style={{ border: `1px solid ${C.accent}`, background: C.card, padding: 14, marginBottom: 12 }}>
@@ -104,6 +105,8 @@ export function AddOwnedCar({ gas, onAdd, onCancel }) {
       <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 12 }}>
         <Slider id="own-miles" label="Miles on it (optional)" value={miles} onChange={setMiles} min={0} max={250000} step={1000} rest={60000} suf="mi" />
         <Slider id="own-peryear" label="Miles you drive a year" value={perYear} onChange={setPerYear} min={2000} max={40000} step={500} rest={12000} suf="mi" hint={perYear ? null : "12,000 is typical."} />
+        <Slider id="own-payoff" label="Left on the loan (optional)" pre="$" value={payoff} onChange={setPayoff} min={0} max={80000} step={250} rest={0}
+          hint="0 if it's paid off. Your lender's payoff quote is the exact number." />
       </div>
 
       {preview && (

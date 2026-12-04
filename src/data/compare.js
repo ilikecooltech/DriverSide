@@ -71,6 +71,25 @@ export function ownValue(amount, now = Date.now()) {
   return n > 0 ? { source: "mine", mid: n, at: now } : null;
 }
 
+/* Equity: what it's worth minus what's left on the loan. Negative means
+   underwater, and that gap follows you into the next loan if you trade.
+   Null until we know both numbers (a paid-off car has loanPayoff 0). */
+export function equity(car) {
+  const mid = car?.value?.mid;
+  const owe = car?.loanPayoff;
+  if (!mid || owe == null) return null;
+  return mid - owe;
+}
+
+export function equityLine(car) {
+  const e = equity(car);
+  if (e == null) return null;
+  if (car.loanPayoff === 0) return { tone: "good", text: "Paid off, so all of it goes toward your next car." };
+  if (e > 0) return { tone: "good", text: `About $${e.toLocaleString()} toward your next car after the loan is paid.` };
+  if (e === 0) return { tone: "neutral", text: "Even: selling it would just pay off the loan." };
+  return { tone: "bad", text: `Underwater by about $${(-e).toLocaleString()}. Trade it now and that gets added to your next loan. Ask for it in writing, line by line.` };
+}
+
 export function valueLine(v) {
   if (!v?.mid) return null;
   if (v.source === "mine") return "Your number";
@@ -161,8 +180,17 @@ export function compareTable(base, shopping = [], { gasPrice = null, gasLabel = 
     row(base ? "Price / worth today" : "Price", cars, (c, i) => (isBase(i) ? c.value?.mid ?? null : c.price || null), {
       fmt: money, note: base ? "Yours: what similar ones are listed for near you" : null,
     }),
-    ...(base ? [row("Cost to switch", cars, (c, i) => (isBase(i) ? null : base.value?.mid && c.price ? c.price - base.value.mid : null), {
-      fmt: money, better: "lower", note: "Price minus what yours is worth, before tax and fees",
+    ...(base && base.loanPayoff > 0 ? [row("Left on the loan", cars, (c, i) => (isBase(i) ? base.loanPayoff : null), { fmt: money })] : []),
+    ...(base && equity(base) != null ? [row("Your equity", cars, (c, i) => (isBase(i) ? equity(base) : null), {
+      fmt: (x) => (x < 0 ? `−${money(-x)}` : money(x)), note: "Worth today minus the loan payoff",
+    })] : []),
+    ...(base ? [row("Cost to switch", cars, (c, i) => {
+      if (isBase(i) || !c.price) return null;
+      const e = equity(base);
+      return e != null ? c.price - e : base.value?.mid ? c.price - base.value.mid : null;
+    }, {
+      fmt: money, better: "lower",
+      note: equity(base) != null ? "Price minus your equity, before tax and fees" : "Price minus what yours is worth, before tax and fees. Add your loan payoff for the real number",
     })] : []),
     row("Gas or charging", cars, (c) => energyPerYear(c, gasPrice, m(c)), {
       fmt: perYear, better: "lower", delta: perYear,
