@@ -1,14 +1,18 @@
 /* BuyNotSold brand: "their sticker sells the car. You buy. You don't get sold."
 
-   Paper and ink carry the page; color only ever means something. Square
+   Paper and ink carry the page; color only ever means something, and
+   it says whose side a number is on: green is yours (money kept, a
+   safer pick, the step that puts you in control), coral is theirs
+   (markup, add-ons, a fee you can push back on), amber is "check this".
+   Actions are ink, not a third hue, so the eye goes to the meaning. Square
    corners (4px at most), hairline borders, registration marks on framed
    cards, Barlow Condensed for headlines and prices. One highlighter per
    screen marks the number that matters. See the brand board on the
    design canvas for the reasoning and the contrast checks.
 
    Every text/background pair here passes WCAG AA for body text:
-   ink/paper 14.7, accent/paper 6.7, white/accent 7.2, green/greenBg 5.8,
-   amber/amberBg 4.8, red/redBg 4.9, ink/highlight 12.2. */
+   ink/paper 16.1, accent/paper 13.4, white/accent 14.4, green/greenBg 5.7,
+   white/greenFill 5.4, amber/amberBg 4.8, red/redBg 5.1, ink/highlight 13.3. */
 
 /* The light values. Components read C (below), which points at CSS
    variables with these as fallbacks, so a dark container can re-skin any
@@ -16,25 +20,25 @@
 export const C_HEX = {
   paper: "#FAF7F0",
   card: "#FFFFFF",
-  ink: "#16233B",
-  inkSoft: "#5A6478",
+  ink: "#111B2E",
+  inkSoft: "#545E72",
   line: "#E4DFD3",
   /* Edges of things you type into or drag: 3.5:1 on paper, 3.8:1 on
      white (WCAG 1.4.11). Card outlines stay on the lighter line. */
   control: "#8A8371",
   dash: "#B9B2A2",
-  green: "#146A40",
-  greenFill: "#1B7F4D",
-  greenBg: "#E6F2EB",
+  green: "#0A6A44",
+  greenFill: "#0B7A4E",
+  greenBg: "#DFF3E8",
   amber: "#9A5B0F",
   amberDark: "#7A4A0C",
   amberBg: "#FBF0DC",
-  red: "#B23A2E",
-  redBg: "#F8E6E3",
-  accent: "#2B5A87",
-  accentHover: "#1F4A70",
-  accentText: "#1F4A70",
-  accentTint: "#E6EEF6",
+  red: "#B4361F",
+  redBg: "#FBE7E1",
+  accent: "#1A2A45",
+  accentHover: "#0F1C33",
+  accentText: "#1A2A45",
+  accentTint: "#ECEFF5",
   neutralTint: "#F1ECE1",
   onNavySuccess: "#6FCF9F",
   /* The highlighter: one number per screen. Always under ink text. */
@@ -55,20 +59,20 @@ export const C_DARK = {
   line: "#2A3649",
   control: "#6B7A92",
   dash: "#4A5A72",
-  green: "#6FCF9F",
+  green: "#5EE0A0",
   greenFill: "#1B7F4D",
   greenBg: "#15352A",
   amber: "#F2C46B",
   amberDark: "#F2DDB0",
   amberBg: "#3A2E17",
-  red: "#F08C7E",
+  red: "#FF8A6B",
   redBg: "#3A1F1E",
-  accent: "#3E6E9E",
-  accentHover: "#4B7DB0",
-  accentText: "#8DB4DC",
+  accent: "#2F4468",
+  accentHover: "#3A527A",
+  accentText: "#C9D6EA",
   accentTint: "#22304A",
   neutralTint: "#22304A",
-  onNavySuccess: "#6FCF9F",
+  onNavySuccess: "#5EE0A0",
   highlight: "rgba(255,224,138,0.28)",
   onInk: "#0F1826",
   stripe1: "#141F30",
