@@ -61,9 +61,15 @@ await btn(/PHOTOGRAPH THE QUOTE/).click(); await p.waitForTimeout(5000); await s
 await btn("Dealer", { exact: true }).click();
 const picker = p.getByRole("button", { name: /not in my Garage/ });
 if (!(await picker.count())) { const back = p.getByRole("button", { name: /^Back to/ }); if (await back.count()) await back.click(); }
-await picker.click();
+await scan("test-drive companion");
+/* With an empty Garage the typed form is already open. */
+if (await picker.count()) await picker.click();
 await p.selectOption("#dl-year", "2021"); await p.fill("#dl-make", "Honda"); await p.fill("#dl-model", "CR-V EX");
-await p.getByLabel("Their asking price, exact").fill("21500"); await btn(/START SESSION/).click(); await p.waitForSelector("text=The table");
+await p.getByLabel("Their price, exact").first().fill("21500"); await btn(/SAVE THIS DRIVE/).click(); await p.waitForTimeout(200);
+await btn("5 stars").click(); await btn("Quiet ride").click();
+await btn(/What to try on the drive/).click();
+await scan("test drive, rated", { expectHeading: false });
+await btn(/START THE DEAL ON YOUR #1/).click(); await p.waitForSelector("text=The table");
 await scan("dealer session");
 if (!(await btn(/^LOG IT$/).isDisabled())) fail("LOG IT should be disabled until there's a number");
 await p.getByLabel("Their new number, exact").fill("21300"); await btn(/^LOG IT$/).click(); await p.waitForTimeout(200);

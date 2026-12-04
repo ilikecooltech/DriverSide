@@ -18,7 +18,7 @@ export const JOURNEY_DOORS = [
     key: "dealer",
     urgent: true,
     title: "I'm at a dealer",
-    blurb: "Live help, scripts and your walk-away number.",
+    blurb: "Save and rank the cars you drive, then work the deal.",
     cta: "START →",
     dest: { tab: "dealer", dealView: "home" },
   },

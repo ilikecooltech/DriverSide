@@ -31,6 +31,7 @@ import { useGasPrice } from "./lib/gas.js";
 import { useApproxLocation } from "./lib/location.js";
 import { DealerHome, DealerLive } from "./components/Dealer.jsx";
 import { newSession } from "./data/dealer.js";
+import { driveToCar, alternatives, updateDrive } from "./data/testDrives.js";
 import { DealStrip } from "./components/DealStrip.jsx";
 import { announce } from "./lib/announce.js";
 import { screenTitle as pageTitle, focusMainHeading } from "./lib/screen.js";
@@ -109,6 +110,9 @@ export default function App() {
      sessions that have ended, so the Road can say a visit happened. */
   const [lifeMoment, setLifeMoment] = useState(momentByKey(persisted.lifeMoment?.key) ? persisted.lifeMoment : null);
   const [dealHistory, setDealHistory] = useState(Array.isArray(persisted.dealHistory) ? persisted.dealHistory : []);
+  /* The cars they test drove at the dealer, ranked (see data/testDrives.js).
+     The top of this list is where a dealer session starts. */
+  const [testDrives, setTestDrives] = useState(Array.isArray(persisted.testDrives) ? persisted.testDrives : []);
   /* A listing shared in from another app (Android share sheet, see
      public/manifest.webmanifest): opens the Garage's paste box with it. */
   const [sharedLink, setSharedLink] = useState(() => readShared());
@@ -232,6 +236,7 @@ export default function App() {
     setDealerSession(merged.dealerSession);
     if (merged.lifeMoment) setLifeMoment(merged.lifeMoment);
     setDealHistory(merged.dealHistory || []);
+    setTestDrives(merged.testDrives || []);
     if (merged.pass) setPass(merged.pass);
     saverRef.current = makeSaver((st) => saveCloud(user.id, st));
     cloudReady.current = true;
@@ -274,7 +279,7 @@ export default function App() {
 
   // Everything the buyer builds survives a refresh.
   useEffect(() => {
-    const snapshot = { archetype, archetypeKey: archetype?.key || null, setup, cars, owned, pass, watching, dealerSession, lifeMoment, dealHistory };
+    const snapshot = { archetype, archetypeKey: archetype?.key || null, setup, cars, owned, pass, watching, dealerSession, lifeMoment, dealHistory, testDrives };
     saveState(snapshot);
     /* Signed in: the account gets the same copy, a beat later. Never
        before the account's own data has been merged in. */
@@ -282,7 +287,7 @@ export default function App() {
       setSync((s) => (s.status === "saving" ? s : { ...s, status: "saving" }));
       saverRef.current(snapshot).then((r) => r && setSync(r.ok ? { status: "saved", at: Date.now() } : { status: "error" }));
     }
-  }, [archetype, setup, cars, owned, pass, watching, dealerSession, lifeMoment, dealHistory]);
+  }, [archetype, setup, cars, owned, pass, watching, dealerSession, lifeMoment, dealHistory, testDrives]);
 
   // This week's gas price near their ZIP, for the calculators and the Garage.
   // GPS once they allow it, their ZIP until then.
@@ -347,7 +352,7 @@ export default function App() {
     setOnboarded(false); setArchetype(null); setCars([]); setOwned([]); setWatching([]);
     setSetup(DEFAULT_SETUP); setDeal(null); setDealView("home"); setDealerSession(null);
     setDecodeCount(0); setPass(null);
-    setLifeMoment(null); setDealHistory([]); setFront("start");
+    setLifeMoment(null); setDealHistory([]); setTestDrives([]); setFront("start");
   };
 
   /* Account controls (Profile). */
@@ -413,7 +418,23 @@ export default function App() {
     });
 
   /* ---- dealer mode ---- */
+  const startFromDrive = (d) => {
+    track("deal_started_from_drive", { rank: testDrives.findIndex((x) => x.id === d.id) + 1, drives: testDrives.length, stars: d.stars || 0, has_price: Boolean(d.price) });
+    startSession(driveToCar(d));
+  };
+  const saveDriveToGarage = (d) => {
+    const car = toGarageItem({ ...driveToCar(d), id: d.id }, "TEST DRIVE");
+    addCar(car);
+    setTestDrives((l) => updateDrive(l, d.id, { carId: car.id }));
+  };
+  const setDrives = (next) => {
+    if (next.length > testDrives.length) track("test_drive_saved", { drives: next.length });
+    setTestDrives(next);
+  };
   const startSession = async (car) => {
+    /* Starting on another car while one is live keeps the first in the
+       history as "still deciding" rather than dropping it. */
+    if (dealerSession) setDealHistory((h) => recordSessionEnd(h, dealerSession, "later"));
     setStartingSession(true);
     let market = null;
     try {
@@ -469,15 +490,19 @@ export default function App() {
      Dealer tab (the same way the bottom bar already behaves). Closing the
      goal editor is what "Keep my current goal" does: the saved goal is
      untouched, only the unsaved answers in flight go. */
+  /* Home is the Road for anyone on it, Start for everyone else. */
+  const homeTab = lifeMoment ? "road" : "start";
   const goHome = () => {
     setVehicle(null);
     setShowProfile(false);
     setEditingGoal(false);
     setSignInAsk(null);
-    /* Home is the Road for anyone on it, Start for everyone else. */
-    setTab(lifeMoment ? "road" : "start");
-    track("nav_home");
+    setToolsView((v) => ({ ...v, calc: null }));
+    setTab(homeTab);
+    track("nav_home", { to: homeTab, from: tab });
   };
+  /* Before entering, the front door's home is the brand opening. */
+  const goFront = () => { setFront("brand"); track("nav_home", { to: "brand", from: front }); };
 
   /* ---- the Deal Pass ----
 
@@ -696,7 +721,7 @@ export default function App() {
 
   if (!auth && front === "moments")
     return (
-      <Shell desktop={desktop} context="">
+      <Shell desktop={desktop} context="" onHome={goFront}>
         <LifeMoments
           current={lifeMoment?.key || null}
           onPick={pickMoment}
@@ -712,7 +737,7 @@ export default function App() {
          CTA competing with the quiet line at the bottom, and "START" sat
          alone where Profile goes on every other screen, so it looked like a
          button that did nothing. The page heading already says where you are. */
-      <Shell desktop={desktop} context="">
+      <Shell desktop={desktop} context="" onHome={goFront}>
         <Start
           cars={cars}
           archetypeName={archetype?.name || null}
@@ -1039,16 +1064,19 @@ export default function App() {
           )}
 
           {tab === "dealer" && dealView === "home" && (
-            <DealerHome cars={cars} starting={startingSession} onStart={startSession}
+            <DealerHome cars={cars} drives={testDrives} onDrives={setDrives} starting={startingSession} onStart={startFromDrive}
+              onSaveToGarage={saveDriveToGarage} liveSession={dealerSession} onResume={() => setDealView("live")}
               onPhoto={() => setDealView("capture")} onType={() => { setAtVehicle(null); setDealView("manual"); }} />
           )}
           {tab === "dealer" && dealView === "live" && dealerSession && (
             <DealerLive session={dealerSession} zip={setup.zip || "77471"} apr={setup.aprSet ? setup.apr : null}
               onUpdate={setDealerSession} onEnd={endSession}
+              others={alternatives(testDrives, dealerSession)} onDrives={() => setDealView("home")}
               onPhoto={() => setDealView("capture")} onType={typeFromSession} />
           )}
           {tab === "dealer" && dealView === "live" && !dealerSession && (
-            <DealerHome cars={cars} starting={startingSession} onStart={startSession}
+            <DealerHome cars={cars} drives={testDrives} onDrives={setDrives} starting={startingSession} onStart={startFromDrive}
+              onSaveToGarage={saveDriveToGarage} liveSession={dealerSession} onResume={() => setDealView("live")}
               onPhoto={() => setDealView("capture")} onType={() => { setAtVehicle(null); setDealView("manual"); }} />
           )}
           {tab === "dealer" && dealView === "capture" && (
@@ -1135,15 +1163,17 @@ const mastBtn = { fontFamily: mono, fontSize: 12, letterSpacing: "0.08em", color
 
    The wordmark is the home control when `onHome` is given — a real button
    with an accessible name, so it is reachable by keyboard and announced
-   as "BuyNotSold, home" rather than read as decoration. Before anyone has
-   entered the app there is nowhere to go home to, so it stays plain text.
+   as "BuyNotSold, home" rather than read as decoration. Inside the app it
+   goes to the buyer's home (the Road, or Start); on the front door it goes
+   back to the brand opening. Only the brand opening itself, already the
+   front page, shows it as plain text.
 
    The name is two colors: "Buy" in ink, "NotSold" in the brand green
    (the dark-mode green on a dark bar). One word to a screen reader. */
 function Wordmark({ onHome, dark = false }) {
   const type = { fontFamily: heading, fontWeight: 600, fontSize: 19, letterSpacing: "0.01em", color: dark ? D.ink : C.ink };
   const name = <span>Buy<span style={{ color: dark ? D.success : C.green }}>NotSold</span></span>;
-  /* Not a link on the front door (you're already home), but the same mark
+  /* Not a link on the brand opening (you're already there), but the same mark
      and spacing as everywhere else. */
   if (!onHome)
     return (
